@@ -1,0 +1,13 @@
+---
+description: Mint-to-peach identity, typography, loading craft
+globs: ["src/design-system/**/*", "src/features/**/*.tsx"]
+alwaysApply: false
+---
+
+# Aesthetic & motion craft
+
+- Default **Mint-to-Peach Light**; **Obsidian Dark** (never navy boilerplate). Bundled local Plus Jakarta Sans.
+- `fontVariant: ['tabular-nums']` on ₹, counts, flats, and OTP digits.
+- Bento rhythm on cards; frosted surfaces from theme tokens only in features.
+- Never show bare visible **Loading...** text — use `AppLoadingScreen` or `SkeletonList` / `SkeletonCard`.
+- Primary teal accent for one CTA; warm peach accents sparingly.

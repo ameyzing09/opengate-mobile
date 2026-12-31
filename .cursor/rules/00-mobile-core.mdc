@@ -1,0 +1,15 @@
+---
+description: OpenGate mobile core guardrails
+alwaysApply: true
+---
+
+# OpenGate Mobile — Core
+
+- **pnpm only**; **strict TypeScript** — zero `any`, `as any`, `@ts-ignore`, `@ts-expect-error` (without linked rationale), or `eslint-disable`.
+- **No hardcoding**: server URLs, LAN IPs, society names/codes, secrets, dummy tokens, flat IDs, role strings (use typed enums), raw hex, magic sizes, or user-facing strings — **100% i18n** (EN/MR/HI parity via synced JSON + `t()`).
+- **Files**: ≤200 lines (primitives ≤150). No dead/commented-out code; no copy-pasted business logic in screens — extract to `src/core/`.
+- **Auth**: refresh tokens only in `expo-secure-store`; access JWT in memory only.
+- **Guard privacy wall**: never cache, request, render, or log resident phones, emails, KYC, OTPs, or passwords; no silent `catch {}`.
+- **Logging**: zero `console.log` of tokens, PII, or credentials.
+- **Stack hygiene**: no external CDNs, telemetry, analytics, or ad SDKs; bundle Plus Jakarta Sans locally.
+- **Finish line**: run `pnpm typecheck && pnpm lint && pnpm test` before completing any task.

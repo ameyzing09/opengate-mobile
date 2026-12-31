@@ -1,0 +1,11 @@
+---
+description: Semver stamp on ScreenShell
+globs: ["package.json", "app.json", "src/**/*"]
+alwaysApply: false
+---
+
+# Deployment version
+
+- Every feature or fix PR **must bump semver** (patch = fixes, minor = features; major = breaking) in **both** `package.json` `version` and `app.json` `expo.version`, kept in lockstep.
+- Render **`v{version}`** dynamically **only** in `ScreenShell` via `package.json` — never hardcode version strings elsewhere; no git SHA or CI id in user-facing UI.
+- Operator-only build metadata may log once at startup; do not replace or duplicate the on-screen stamp.

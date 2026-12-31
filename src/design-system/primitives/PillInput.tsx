@@ -1,0 +1,86 @@
+import { StyleSheet, TextInput, View } from 'react-native'
+import type { LucideIcon } from 'lucide-react-native'
+import { useState } from 'react'
+import { useTheme } from '@/design-system/ThemeProvider'
+import { fontFamilies } from '@/design-system/tokens'
+
+type Props = {
+  value: string
+  onChangeText: (text: string) => void
+  placeholder?: string
+  icon?: LucideIcon
+  multiline?: boolean
+  invalid?: boolean
+  accessibilityLabel: string
+}
+
+export function PillInput({
+  value,
+  onChangeText,
+  placeholder,
+  icon: Icon,
+  multiline = false,
+  invalid = false,
+  accessibilityLabel,
+}: Props) {
+  const { tokens } = useTheme()
+  const [focused, setFocused] = useState(false)
+  const radius = multiline ? 22 : 9999
+
+  return (
+    <View
+      style={[
+        styles.wrap,
+        {
+          minHeight: tokens.touchTarget,
+          borderRadius: radius,
+          backgroundColor: tokens.bgInput,
+          borderColor: invalid
+            ? tokens.danger
+            : focused
+              ? tokens.accent
+              : tokens.borderSubtle,
+        },
+      ]}
+    >
+      {Icon ? (
+        <View style={styles.icon}>
+          <Icon size={18} color={tokens.textMuted} />
+        </View>
+      ) : null}
+      <TextInput
+        accessibilityLabel={accessibilityLabel}
+        multiline={multiline}
+        placeholder={placeholder}
+        placeholderTextColor={tokens.textMuted}
+        value={value}
+        onChangeText={onChangeText}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        style={[
+          styles.input,
+          {
+            color: tokens.textPrimary,
+            fontFamily: fontFamilies.regular,
+          },
+        ]}
+      />
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  wrap: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderWidth: 1.5,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+  },
+  icon: { marginRight: 8 },
+  input: {
+    flex: 1,
+    fontSize: 15,
+    paddingVertical: 4,
+  },
+})

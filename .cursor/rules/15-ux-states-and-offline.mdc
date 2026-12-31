@@ -1,0 +1,12 @@
+---
+description: Async UX, errors, guard offline queue
+globs: ["src/core/**/*.ts", "src/features/**/*.tsx", "app/**/*.tsx"]
+alwaysApply: false
+---
+
+# UX states & offline
+
+- Every async surface: **Loading / Error / Empty / Success**; no silent `catch`.
+- Exclude `/auth/login` and `/auth/refresh` from automatic 401 retry. Defensive API error parsing.
+- Guard offline queue in `expo-sqlite` with UUIDv4 `clientIdempotencyKey` → `sync-batch`; show unsynced count in `AccountSheet`.
+- Loading via `AppLoadingScreen` or skeletons; errors with retry and human copy.

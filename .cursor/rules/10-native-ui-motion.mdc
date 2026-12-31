@@ -1,0 +1,13 @@
+---
+description: Native UI, motion, sheets, and safe areas
+globs: ["src/design-system/**/*", "src/features/**/*.tsx"]
+alwaysApply: false
+---
+
+# Native UI & motion
+
+- Phone-first **360dp** portrait for Residents and Guards (no tablet-only Guard layouts); scale cleanly to 600dp+ tablets.
+- Min touch target **`tokens.touchTarget` (44×44)**. Use Reanimated **transform/opacity** on the UI thread only.
+- Springs from `@/design-system/motion.ts` (`SPRINGS.snappy`, `SPRINGS.sheet`, `SPRINGS.checkDraw`).
+- Use `expo-haptics` on meaningful taps; `@gorhom/bottom-sheet` with pinned header, scroll body, safe-area footer, keyboard avoidance.
+- Respect `SafeAreaView` and `dockClearance` above tab bars and FABs.
