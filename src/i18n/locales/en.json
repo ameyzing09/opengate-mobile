@@ -407,6 +407,9 @@
     "revokeConfirm": "Revoke this guest pass?",
     "revokeFailed": "Could not revoke the pass.",
     "qrLabel": "Guest pass QR code",
+    "qrSheetTitle": "Guest pass QR",
+    "shareQr": "Share QR pass",
+    "shareText": "Share text",
     "status": {
       "UPCOMING": "Upcoming",
       "ACTIVE": "Active",

@@ -1,18 +1,19 @@
 import GorhomBottomSheet, {
   BottomSheetBackdrop,
-  BottomSheetFooter,
   BottomSheetScrollView,
   BottomSheetView,
   useBottomSheetSpringConfigs,
   type BottomSheetBackdropProps,
-  type BottomSheetFooterProps,
 } from '@gorhom/bottom-sheet'
-import type { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
-import { useCallback, useEffect, useRef, type ReactNode } from 'react'
+import { useCallback, useMemo, type ReactNode } from 'react'
 import { Keyboard, useWindowDimensions, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BottomSheetHeader } from '@/design-system/primitives/BottomSheetHeader'
 import { bottomSheetChromeStyles as styles } from '@/design-system/primitives/bottomSheetChrome'
+import {
+  SHEET_SCROLL_DETENT_RATIO,
+  useBottomSheetMount,
+} from '@/design-system/primitives/useBottomSheetMount'
 import { useSheetKeyboardOpen } from '@/design-system/primitives/useSheetKeyboardOpen'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { SPRINGS } from '@/design-system/motion'
@@ -29,17 +30,9 @@ type Props = {
 }
 
 export function BottomSheet({
-  open,
-  title,
-  onClose,
-  children,
-  footer,
-  headerAppend,
-  closeAccessibilityLabel,
-  scrollable = false,
+  open, title, onClose, children, footer, headerAppend, closeAccessibilityLabel, scrollable = false,
 }: Props) {
-  const sheetRef = useRef<BottomSheetMethods>(null)
-  const openRef = useRef(open)
+  const { sheetRef, mounted, instanceKey, requestClose, finishClose } = useBottomSheetMount(open, onClose)
   const keyboardOpen = useSheetKeyboardOpen()
   const { tokens } = useTheme()
   const insets = useSafeAreaInsets()
@@ -47,18 +40,14 @@ export function BottomSheet({
   const animationConfigs = useBottomSheetSpringConfigs(SPRINGS.sheet)
   const maxDynamicContentSize = windowHeight - insets.top - tokens.spaceSectionGap
   const bottomPad = Math.max(tokens.spaceSectionGap, insets.bottom)
-
-  useEffect(() => {
-    openRef.current = open
-  }, [open])
-  useEffect(() => {
-    if (open) sheetRef.current?.expand()
-    else sheetRef.current?.close()
-  }, [open])
+  const snapPoints = useMemo(
+    () => [Math.round((windowHeight - insets.top) * SHEET_SCROLL_DETENT_RATIO)],
+    [windowHeight, insets.top],
+  )
 
   const handleChange = useCallback((index: number) => {
-    if (index < 0 && openRef.current) onClose()
-  }, [onClose])
+    if (index < 0) finishClose()
+  }, [finishClose])
 
   const renderBackdrop = useCallback(
     (props: BottomSheetBackdropProps) => (
@@ -76,41 +65,39 @@ export function BottomSheet({
     [keyboardOpen],
   )
 
-  const footerNode = (padBottom: number) =>
-    footer ? (
-      <View style={[styles.footer, { borderTopColor: tokens.borderSubtle, paddingBottom: padBottom }]}>
-        {footer}
-      </View>
-    ) : null
-
-  const renderPinnedFooter = useCallback(
-    (props: BottomSheetFooterProps) => (
-      <BottomSheetFooter {...props}>{footerNode(bottomPad)}</BottomSheetFooter>
-    ),
-    [bottomPad, footer, tokens.borderSubtle],
-  )
+  if (!mounted) return null
 
   const header = (
-    <BottomSheetHeader
-      title={title}
-      closeAccessibilityLabel={closeAccessibilityLabel}
-      onRequestClose={() => sheetRef.current?.close()}
-      borderSubtle={tokens.borderSubtle}
-      textPrimary={tokens.textPrimary}
-      headerAppend={headerAppend}
-    />
+    <View style={scrollable ? styles.pinned : undefined}>
+      <BottomSheetHeader
+        title={title}
+        closeAccessibilityLabel={closeAccessibilityLabel}
+        onRequestClose={requestClose}
+        borderSubtle={tokens.borderSubtle}
+        textPrimary={tokens.textPrimary}
+        headerAppend={headerAppend}
+      />
+    </View>
   )
+  const footerNode = footer ? (
+    <View style={[styles.footer, styles.pinned, { borderTopColor: tokens.borderSubtle, paddingBottom: bottomPad }]}>
+      {footer}
+    </View>
+  ) : null
 
   return (
     <GorhomBottomSheet
+      key={instanceKey}
       ref={sheetRef}
-      index={-1}
-      enableDynamicSizing
-      maxDynamicContentSize={maxDynamicContentSize}
+      index={0}
+      snapPoints={scrollable ? snapPoints : undefined}
+      enableDynamicSizing={!scrollable}
+      maxDynamicContentSize={scrollable ? undefined : maxDynamicContentSize}
       topInset={insets.top}
       enablePanDownToClose
       animationConfigs={animationConfigs}
       onChange={handleChange}
+      onClose={finishClose}
       backdropComponent={renderBackdrop}
       backgroundStyle={{
         backgroundColor: tokens.bgSheet,
@@ -122,23 +109,28 @@ export function BottomSheet({
       keyboardBlurBehavior="restore"
       android_keyboardInputMode="adjustResize"
       style={styles.sheetLayer}
-      footerComponent={scrollable && footer ? renderPinnedFooter : undefined}
     >
       {scrollable ? (
-        <>
+        <View style={styles.scrollColumn}>
           {header}
           <BottomSheetScrollView
+            style={styles.scrollFlex}
             keyboardShouldPersistTaps="handled"
-            contentContainerStyle={[styles.scrollBody, { paddingBottom: tokens.spaceControlGap }]}
+            contentContainerStyle={{
+              paddingHorizontal: tokens.spaceSectionGap,
+              paddingTop: tokens.spaceControlGap,
+              paddingBottom: tokens.spaceSectionGap,
+            }}
           >
             {children}
           </BottomSheetScrollView>
-        </>
+          {footerNode}
+        </View>
       ) : (
         <BottomSheetView style={{ paddingBottom: bottomPad }}>
           {header}
           <View style={styles.bodyPad}>{children}</View>
-          {footerNode(bottomPad)}
+          {footerNode}
         </BottomSheetView>
       )}
     </GorhomBottomSheet>

@@ -57,6 +57,7 @@ jest.mock('@gorhom/bottom-sheet', () => {
   return {
     __esModule: true,
     default: View,
+    BottomSheetBackdrop: View,
     BottomSheetScrollView: View,
     BottomSheetView: View,
     BottomSheetFooter: View,

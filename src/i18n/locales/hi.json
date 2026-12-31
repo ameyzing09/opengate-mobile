@@ -407,6 +407,9 @@
     "revokeConfirm": "यह अतिथि पास रद्द करें?",
     "revokeFailed": "पास रद्द नहीं हो सका।",
     "qrLabel": "अतिथि पास QR कोड",
+    "qrSheetTitle": "अतिथि पास QR",
+    "shareQr": "QR पास शेयर करें",
+    "shareText": "पाठ शेयर करें",
     "status": {
       "UPCOMING": "आगामी",
       "ACTIVE": "सक्रिय",

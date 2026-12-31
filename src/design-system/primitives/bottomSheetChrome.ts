@@ -27,4 +27,7 @@ export const bottomSheetChromeStyles = StyleSheet.create({
     paddingHorizontal: 20,
     paddingTop: 12,
   },
+  scrollColumn: { flex: 1 },
+  pinned: { flexShrink: 0 },
+  scrollFlex: { flex: 1 },
 })

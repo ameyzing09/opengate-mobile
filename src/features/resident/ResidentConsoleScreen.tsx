@@ -16,6 +16,7 @@ import { useResidentGateFeed } from '@/features/resident/useResidentGateFeed'
 import { MyFlatVehiclesSheet } from '@/features/resident/MyFlatVehiclesSheet'
 import { VisitorPhotoSheet } from '@/features/resident/VisitorPhotoSheet'
 import { CreateGuestPassSheet } from '@/features/resident/passes/CreateGuestPassSheet'
+import { GuestPassQrSheet } from '@/features/resident/passes/GuestPassQrSheet'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 import type { GateEntry } from '@/core/api/gateSchemas'
@@ -33,7 +34,14 @@ export function ResidentConsoleScreen() {
   const [passesCreateOpen, setPassesCreateOpen] = useState(false)
   const [vehiclesOpen, setVehiclesOpen] = useState(false)
   const [photoEntry, setPhotoEntry] = useState<string | null>(null)
+  const [qrPass, setQrPass] = useState<GuestPass | null>(null)
+  const [societyName, setSocietyName] = useState('')
+  const [flatLabel, setFlatLabel] = useState('')
   const onPassCreatedRef = useRef<((pass: GuestPass) => void) | null>(null)
+  const onPassLabels = useCallback((society: string, flat: string) => {
+    setSocietyName(society)
+    setFlatLabel(flat)
+  }, [])
 
   const onNewPendingEntry = useCallback((entry: GateEntry) => {
     setSheenToken((token) => token + 1)
@@ -99,6 +107,13 @@ export function ResidentConsoleScreen() {
               loadPhoto={(id) => gate.fetchEntryPhotoUri(id)}
               evictPhoto={(id) => gate.evictPhoto(id)}
             />
+            <GuestPassQrSheet
+              open={Boolean(qrPass)}
+              pass={qrPass}
+              societyName={societyName}
+              flatLabel={flatLabel}
+              onClose={() => setQrPass(null)}
+            />
           </>
         }
         footer={<FloatingTabBar items={items} activeId={tab} onSelect={setTab} />}
@@ -133,6 +148,8 @@ export function ResidentConsoleScreen() {
             active={tab === 'passes'}
             onCreateOpen={() => setPassesCreateOpen(true)}
             onPassCreatedRef={onPassCreatedRef}
+            onOpenQr={setQrPass}
+            onLabels={onPassLabels}
           />
         ) : null}
         {tab === 'community' ? (

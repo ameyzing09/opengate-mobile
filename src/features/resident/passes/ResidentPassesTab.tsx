@@ -16,9 +16,17 @@ type Props = {
   active: boolean
   onCreateOpen: () => void
   onPassCreatedRef: MutableRefObject<((pass: GuestPass) => void) | null>
+  onOpenQr: (pass: GuestPass) => void
+  onLabels?: (societyName: string, flatLabel: string) => void
 }
 
-export function ResidentPassesTab({ active, onCreateOpen, onPassCreatedRef }: Props) {
+export function ResidentPassesTab({
+  active,
+  onCreateOpen,
+  onPassCreatedRef,
+  onOpenQr,
+  onLabels,
+}: Props) {
   const { t } = useTranslation()
   const { tokens } = useTheme()
   const { auth, sessionStore, flatDirectory } = useServices()
@@ -39,6 +47,10 @@ export function ResidentPassesTab({ active, onCreateOpen, onPassCreatedRef }: Pr
       }
     })
   }, [flatDirectory, sessionStore, user?.flatId])
+
+  useEffect(() => {
+    onLabels?.(societyName, flatLabel)
+  }, [flatLabel, onLabels, societyName])
 
   useEffect(() => {
     onPassCreatedRef.current = (pass) => setPasses((prev) => [pass, ...prev])
@@ -82,6 +94,7 @@ export function ResidentPassesTab({ active, onCreateOpen, onPassCreatedRef }: Pr
             pass={pass}
             societyName={societyName}
             flatLabel={flatLabel}
+            onOpenQr={onOpenQr}
             onRevoked={(updated) =>
               setPasses((prev) => prev.map((row) => (row.id === updated.id ? updated : row)))
             }

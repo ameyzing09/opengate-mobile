@@ -1,6 +1,7 @@
-import { Share, StyleSheet, Text, View } from 'react-native'
+import { useRef, useState } from 'react'
+import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { useState } from 'react'
+import type { Svg } from 'react-native-svg'
 import type { GuestPass } from '@/core/passes/passSchemas'
 import { OfflineQrCode } from '@/design-system/primitives/OfflineQrCode'
 import { Badge, type BadgeTone } from '@/design-system/primitives/Badge'
@@ -11,12 +12,15 @@ import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies, tabularNums } from '@/design-system/tokens'
 import { getApiErrorMessage } from '@/core/http/apiErrorMessage'
 import { useServices } from '@/providers/ServicesProvider'
+import { GuestPassExportSvg } from '@/features/resident/passes/GuestPassExportSvg'
+import { shareGuestPass } from '@/features/resident/passes/shareGuestPass'
 
 type Props = {
   pass: GuestPass
   societyName: string
   flatLabel: string
   onRevoked: (pass: GuestPass) => void
+  onOpenQr?: (pass: GuestPass) => void
 }
 
 function statusTone(status: GuestPass['status']): BadgeTone {
@@ -27,28 +31,41 @@ function statusTone(status: GuestPass['status']): BadgeTone {
   return 'accent'
 }
 
-export function GuestPassCard({ pass, societyName, flatLabel, onRevoked }: Props) {
+export function GuestPassCard({ pass, societyName, flatLabel, onRevoked, onOpenQr }: Props) {
   const { t } = useTranslation()
   const { tokens } = useTheme()
   const { guestPasses } = useServices()
+  const exportRef = useRef<Svg>(null)
   const [revoking, setRevoking] = useState(false)
   const [revokeError, setRevokeError] = useState<string | null>(null)
+  const isActionable = pass.status === 'ACTIVE' || pass.status === 'UPCOMING'
+  const windowLabel = `${new Date(pass.validFrom).toLocaleString()} – ${new Date(pass.validUntil).toLocaleString()}`
 
   const sharePass = async () => {
-    if (!pass.otpCode) return
-    const window = `${new Date(pass.validFrom).toLocaleString()} – ${new Date(pass.validUntil).toLocaleString()}`
+    if (!isActionable || !pass.otpCode) return
     const message = t('mobile.passes.shareBody', {
       guest: pass.guestName,
       society: societyName,
       flat: flatLabel,
       otp: pass.otpCode,
-      window,
+      window: windowLabel,
     })
     try {
-      await Share.share({ title: t('passes.shareTitle'), message })
+      await shareGuestPass({
+        passId: pass.id,
+        title: t('passes.shareTitle'),
+        message,
+        dialogTitle: t('passes.shareTitle'),
+        svgRef: exportRef.current,
+      })
     } catch {
-      /* user cancelled */
+      setRevokeError(t('passes.shareFailed'))
     }
+  }
+
+  const openQr = () => {
+    if (!isActionable) return
+    onOpenQr?.(pass)
   }
 
   const revoke = async () => {
@@ -64,8 +81,6 @@ export function GuestPassCard({ pass, societyName, flatLabel, onRevoked }: Props
     }
   }
 
-  const canRevoke = pass.status === 'ACTIVE' || pass.status === 'UPCOMING'
-
   return (
     <SurfaceCard>
       <View style={[styles.row, { gap: tokens.spaceControlGap }]}>
@@ -79,31 +94,53 @@ export function GuestPassCard({ pass, societyName, flatLabel, onRevoked }: Props
               style={[
                 tabularNums,
                 styles.otp,
-                { color: tokens.textPrimary, fontFamily: fontFamilies.semiBold },
+                {
+                  color: isActionable ? tokens.textPrimary : tokens.textMuted,
+                  fontFamily: fontFamilies.semiBold,
+                  textDecorationLine: isActionable ? 'none' : 'line-through',
+                },
               ]}
             >
               {pass.otpCode}
             </Text>
           ) : null}
           <Text style={{ color: tokens.textMuted, fontFamily: fontFamilies.regular, fontSize: 13 }}>
-            {new Date(pass.validFrom).toLocaleString()} – {new Date(pass.validUntil).toLocaleString()}
+            {windowLabel}
           </Text>
         </View>
-        {pass.qrPayload ? (
-          <OfflineQrCode value={pass.qrPayload} size={120} accessibilityLabel={t('passes.qrLabel')} />
+        {isActionable && pass.qrPayload ? (
+          <OfflineQrCode
+            value={pass.qrPayload}
+            size={120}
+            accessibilityLabel={t('passes.qrLabel')}
+            onPress={openQr}
+          />
         ) : null}
       </View>
-      <View style={[styles.actions, { gap: tokens.spaceControlGap }]}>
-        <TactileButton variant="ghost" label={t('passes.share')} onPress={() => void sharePass()} />
-        {canRevoke ? (
+      {isActionable ? (
+        <View style={[styles.actions, { gap: tokens.spaceControlGap }]}>
+          <TactileButton variant="ghost" label={t('passes.share')} onPress={() => void sharePass()} />
           <ConfirmTapButton
             label={t('passes.revoke')}
             confirmLabel={t('passes.revokeConfirm')}
             loading={revoking}
             onConfirm={() => void revoke()}
           />
-        ) : null}
-      </View>
+        </View>
+      ) : null}
+      {isActionable && pass.qrPayload && pass.otpCode ? (
+        <View style={styles.exportHidden} pointerEvents="none">
+          <GuestPassExportSvg
+            ref={exportRef}
+            societyName={societyName}
+            flatLabel={flatLabel}
+            guestName={pass.guestName}
+            otpCode={pass.otpCode}
+            qrPayload={pass.qrPayload}
+            validity={windowLabel}
+          />
+        </View>
+      ) : null}
       {revokeError ? (
         <Text accessibilityRole="alert" style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>
           {revokeError}
@@ -118,4 +155,5 @@ const styles = StyleSheet.create({
   meta: { flex: 1, gap: 8 },
   otp: { fontSize: 28, letterSpacing: 4 },
   actions: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 },
+  exportHidden: { position: 'absolute', left: -400, top: 0, opacity: 0 },
 })
