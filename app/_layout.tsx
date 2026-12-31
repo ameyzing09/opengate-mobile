@@ -11,6 +11,7 @@ import { ThemeProvider } from '@/design-system/ThemeProvider'
 import { AppLoadingScreen } from '@/design-system/primitives/AppLoadingScreen'
 import { StatusBar } from 'expo-status-bar'
 import { useTheme } from '@/design-system/ThemeProvider'
+import { ServicesProvider } from '@/app/ServicesProvider'
 
 function RootStack() {
   const { mode } = useTheme()
@@ -42,7 +43,9 @@ export default function RootLayout() {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
         <ThemeProvider>
-          <RootStack />
+          <ServicesProvider>
+            <RootStack />
+          </ServicesProvider>
         </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>

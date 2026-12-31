@@ -5,6 +5,8 @@ export interface HttpRequestOptions {
   headers?: Record<string, string>
   body?: unknown
   skipAuth?: boolean
+  baseUrl?: string
+  timeoutMs?: number
 }
 
 export interface IHttpClient {

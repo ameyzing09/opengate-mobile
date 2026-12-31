@@ -855,6 +855,77 @@
       "searchPlaceholder": "Flat or visitor",
       "sheetDone": "Done",
       "openAccount": "Open account sheet"
+    },
+    "bind": {
+      "title": "Connect your society",
+      "subtitle": "Scan the society QR from your committee, or enter the server URL your guard uses on LAN.",
+      "scanCta": "Scan society QR",
+      "serverLabel": "Server URL",
+      "serverPlaceholder": "https://your-society.example.com",
+      "verifyCta": "Verify & continue",
+      "devPlayground": "Design playground",
+      "invalidQr": "That QR is not a valid OpenGate onboarding code.",
+      "societyNotReady": "This society is not ready for the mobile app yet.",
+      "verifyFailed": "Could not reach the server. Check the URL and try again."
+    },
+    "login": {
+      "title": "Sign in",
+      "switchSociety": "Switch society",
+      "activateFlat": "Activate flat",
+      "guardQr": "Guard setup QR",
+      "guardBanner": "Guard profile {{name}} is ready. Use the suggested ID and your gate PIN.",
+      "showSecret": "Show",
+      "hideSecret": "Hide"
+    },
+    "activate": {
+      "title": "Activate your home",
+      "segmentInvite": "Invite / family",
+      "segmentRequest": "Request approval",
+      "modeInvite": "Flat invite",
+      "modeFamily": "Family code",
+      "scanQr": "Scan activation QR",
+      "wing": "Wing",
+      "flat": "Flat number",
+      "code": "Invite or family code",
+      "displayName": "Display name",
+      "phone": "Mobile number",
+      "email": "Email",
+      "password": "Password",
+      "submitInvite": "Activate & sign in",
+      "submitRequest": "Submit for approval",
+      "pendingTitle": "Request sent",
+      "pendingBody": "Your committee will review this registration. You can close the app and check back later.",
+      "selfRegDisabled": "Self-registration is disabled for this society.",
+      "pickWing": "Select wing",
+      "pickFlat": "Select flat"
+    },
+    "qr": {
+      "title": "Scan QR",
+      "permissionTitle": "Camera access needed",
+      "permissionBody": "Allow camera access to scan OpenGate QR codes.",
+      "grant": "Allow camera",
+      "hint": "Align the QR inside the frame"
+    },
+    "boot": {
+      "checking": "Checking your session…"
+    },
+    "office": {
+      "title": "Office portal required",
+      "body": "Committee and treasurer tools run on the OpenGate Office Web Portal. Sign out to use a guard or resident account on this device.",
+      "signOut": "Sign out"
+    },
+    "home": {
+      "residentTitle": "Home",
+      "guardTitle": "Gate",
+      "society": "Society",
+      "pushEnabled": "Push alerts on",
+      "pushDenied": "Push disabled",
+      "pushUnavailable": "Push unavailable",
+      "sliceHint": "Slice 1B adds gate tools here."
+    },
+    "errors": {
+      "generic": "Something went wrong. Try again.",
+      "contactRequired": "Enter a mobile number or email."
     }
   }
 }
