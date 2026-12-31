@@ -8,7 +8,7 @@ import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 import { SPRINGS, hapticSelection } from '@/design-system/motion'
 
-export type TabItem = { id: string; label: string; icon: LucideIcon }
+export type TabItem = { id: string; label: string; icon: LucideIcon; badge?: number }
 
 type Props = {
   items: TabItem[]
@@ -60,7 +60,16 @@ export function FloatingTabBar({ items, activeId, onSelect, fabIcon: FabIcon, on
                   onSelect(item.id)
                 }}
               >
-                <Icon size={20} color={active ? tokens.accent : tokens.textMuted} />
+                <View>
+                  <Icon size={20} color={active ? tokens.accent : tokens.textMuted} />
+                  {item.badge && item.badge > 0 ? (
+                    <View style={[styles.badge, { backgroundColor: tokens.warning }]}>
+                      <Text style={[styles.badgeText, { color: tokens.textOnAccent, fontFamily: fontFamilies.semiBold }]}>
+                        {item.badge > 9 ? '9+' : item.badge}
+                      </Text>
+                    </View>
+                  ) : null}
+                </View>
                 <Text
                   style={{
                     fontFamily: fontFamilies.medium,
@@ -132,4 +141,16 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     elevation: 6,
   },
+  badge: {
+    position: 'absolute',
+    right: -8,
+    top: -6,
+    minWidth: 16,
+    height: 16,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  badgeText: { fontSize: 9, lineHeight: 12 },
 })

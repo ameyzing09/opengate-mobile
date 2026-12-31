@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native'
 import { Gesture, GestureDetector } from 'react-native-gesture-handler'
 import Animated, {
@@ -28,7 +28,7 @@ type Props = {
   disabled?: boolean
   succeeded?: boolean
   requireSlide?: boolean
-  resetKey?: number
+  resetKey?: string | number
   onTrigger?: () => void
 }
 
@@ -51,23 +51,36 @@ export function SlideToSubmitButton({
   const maxX = Math.max(0, trackW - PUCK - INSET * 2)
   const x = useSharedValue(0)
   const [committed, setCommitted] = useState(false)
+  const prevResetKey = useRef(resetKey)
+  const prevSucceeded = useRef(succeeded)
 
   const puckToneColor = tone === 'accent' ? tokens.accent : tokens.danger
 
   const canInteract = !disabled && !loading && !succeeded && !committed
 
+  const snapIdle = () => {
+    setCommitted(false)
+    x.value = withSpring(0, SPRINGS.snappy)
+  }
+
+  useEffect(() => {
+    const resetKeyChanged = prevResetKey.current !== resetKey
+    const succeededDropped = prevSucceeded.current && !succeeded
+    prevResetKey.current = resetKey
+    prevSucceeded.current = succeeded
+
+    if (resetKeyChanged || (succeededDropped && !loading)) {
+      snapIdle()
+    }
+  }, [resetKey, succeeded, loading, x])
+
   useEffect(() => {
     if (succeeded && maxX > 0) {
       x.value = withSpring(maxX, SPRINGS.snappy)
-    }
-  }, [succeeded, maxX, x])
-
-  useEffect(() => {
-    if (!succeeded && !loading) {
-      setCommitted(false)
+    } else if (!succeeded && !loading && maxX > 0 && x.value >= maxX * 0.85) {
       x.value = withSpring(0, SPRINGS.snappy)
     }
-  }, [resetKey, succeeded, loading, x])
+  }, [succeeded, loading, maxX, x])
 
   const trackColor = tone === 'accent' ? tokens.accent : tokens.danger
 
@@ -138,6 +151,8 @@ export function SlideToSubmitButton({
     const end = Math.max(0, width - PUCK - INSET * 2)
     if (succeeded && end > 0) {
       x.value = withSpring(end, SPRINGS.snappy)
+    } else if (!succeeded && !loading) {
+      x.value = 0
     }
   }
 

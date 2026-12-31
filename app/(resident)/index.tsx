@@ -1,5 +1,5 @@
-import { RoleHomeScreen } from '@/features/home/RoleHomeScreen'
+import { ResidentConsoleScreen } from '@/features/resident/ResidentConsoleScreen'
 
 export default function ResidentHomeRoute() {
-  return <RoleHomeScreen role="RESIDENT" titleKey="mobile.home.residentTitle" />
+  return <ResidentConsoleScreen />
 }

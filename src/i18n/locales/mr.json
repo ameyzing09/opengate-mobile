@@ -46,7 +46,7 @@
   },
   "auth": {
     "loginTitle": "OpenGate मध्ये स्वागत आहे",
-    "identifier": "ईमेल किंवा ID",
+    "identifier": "फोन, ईमेल किंवा ID",
     "secret": "पासवर्ड किंवा गेट PIN",
     "submit": "साइन इन",
     "deviceLabel": "डिव्हाइस नाव",
@@ -101,6 +101,8 @@
     "queueItem": "रांगेत विनंती",
     "flush": "आता समक्रमित करा",
     "syncFailed": "काही रांगेतले प्रवेश समक्रमित होऊ शकले नाहीत. पुन्हा प्रयत्न करा.",
+    "discardQueued": "काढून टाका",
+    "flipCamera": "कॅमेरा फ्लिप करा",
     "takePhoto": "फोटो घ्या",
     "retakePhoto": "पुन्हा घ्या",
     "removePhoto": "फोटो काढा",
@@ -443,6 +445,16 @@
     "confirmLeaveAtGate": "ठेवण्यासाठी पुन्हा टॅप करा",
     "actionNeededAtGate": "गेटवर कारवाई आवश्यक",
     "childSecurityAlert": "मुलाची सुरक्षा सूचना",
+    "deliveryAtGate": "गेटवर डिलिव्हरी",
+    "visitorAtGate": "गेटवर भेट देणारा",
+    "pendingRequests": "प्रलंबित विनंत्या",
+    "recentActivity": "अलीकडील क्रिया",
+    "quickActions": {
+      "gateAlerts": "गेट सूचना",
+      "guestPasses": "पाहुणे पास",
+      "community": "समुदाय",
+      "accountTheme": "खाते आणि थीम"
+    },
     "viewAllAlerts": "सर्व पहा",
     "slideToAllowChildExit": "बाहेर जाण्यासाठी स्लाइड करा",
     "spotlightPrev": "मागील सूचना",
@@ -913,6 +925,15 @@
       "title": "ऑफिस पोर्टल आवश्यक",
       "body": "समिती आणि खजिनदार साधने OpenGate Office Web Portal वर आहेत. गार्ड किंवा रहिवाशी खात्यासाठी साइन आउट करा.",
       "signOut": "साइन आउट"
+    },
+    "guard": {
+      "retries": "पुन्हा प्रयत्न: {{count}}",
+      "toolsSlice2": "स्लाइस 2 मध्ये अतिथी OTP, डेली हेल्प आणि वाहन साधने येतील."
+    },
+    "resident": {
+      "recentToday": "आजच्या अलीकडील नोंदी",
+      "communityTab": "समुदाय",
+      "sliceStub": "पुढील स्लाइसमध्ये येईल."
     },
     "home": {
       "residentTitle": "होम",

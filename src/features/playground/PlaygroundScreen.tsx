@@ -30,13 +30,11 @@ export function PlaygroundScreen() {
   const [query, setQuery] = useState('')
   const [progress, setProgress] = useState(0.62)
   const [gateSucceeded, setGateSucceeded] = useState(false)
-  const [gateSlideResetKey, setGateSlideResetKey] = useState(0)
 
   useEffect(() => {
     if (!gateSucceeded) return
     const timer = setTimeout(() => {
       setGateSucceeded(false)
-      setGateSlideResetKey((key) => key + 1)
     }, GATE_APPROVE_RESET_MS)
     return () => clearTimeout(timer)
   }, [gateSucceeded])
@@ -95,11 +93,28 @@ export function PlaygroundScreen() {
     >
       <OfflineBanner offline={offline} />
       <PendingGateSpotlight
-        visitorName="Riya Sharma"
-        flatLabel="B-1204"
-        succeeded={gateSucceeded}
-        slideResetKey={gateSlideResetKey}
+        entries={[
+          {
+            id: 'demo',
+            clientIdempotencyKey: 'demo',
+            flatId: 'f1',
+            wing: 'B',
+            flatNumber: '1204',
+            entryType: 'VISITOR',
+            status: 'PENDING',
+            visitorName: 'Riya Sharma',
+            hasPhoto: false,
+            isHighPriority: false,
+            isOfflineCaptured: false,
+            clientCapturedAt: new Date().toISOString(),
+            createdAt: new Date().toISOString(),
+          },
+        ]}
+        index={0}
+        onIndexChange={() => undefined}
+        approveSucceeded={gateSucceeded}
         onApprove={() => setGateSucceeded(true)}
+        onDeny={() => undefined}
       />
       <TactileButton label={t('playground.openSheet')} onPress={() => setSheetOpen(true)} />
       <TactileButton

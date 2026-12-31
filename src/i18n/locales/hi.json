@@ -46,7 +46,7 @@
   },
   "auth": {
     "loginTitle": "OpenGate में आपका स्वागत है",
-    "identifier": "ईमेल या ID",
+    "identifier": "फ़ोन, ईमेल या ID",
     "secret": "पासवर्ड या गेट PIN",
     "submit": "साइन इन",
     "deviceLabel": "डिवाइस नाम",
@@ -101,6 +101,8 @@
     "queueItem": "कतार में अनुरोध",
     "flush": "अभी सिंक करें",
     "syncFailed": "कुछ कतारबद्ध प्रवेश सिंक नहीं हो सके। फिर कोशिश करें।",
+    "discardQueued": "हटाएं",
+    "flipCamera": "कैमरा पलटें",
     "takePhoto": "फ़ोटो लें",
     "retakePhoto": "दोबारा लें",
     "removePhoto": "फ़ोटो हटाएँ",
@@ -443,6 +445,16 @@
     "confirmLeaveAtGate": "रखने के लिए फिर टैप करें",
     "actionNeededAtGate": "गेट पर कार्रवाई ज़रूरी",
     "childSecurityAlert": "बच्चे की सुरक्षा अलर्ट",
+    "deliveryAtGate": "गेट पर डिलीवरी",
+    "visitorAtGate": "गेट पर आगंतुक",
+    "pendingRequests": "लंबित अनुरोध",
+    "recentActivity": "हाल की गतिविधि",
+    "quickActions": {
+      "gateAlerts": "गेट अलर्ट",
+      "guestPasses": "अतिथि पास",
+      "community": "समुदाय",
+      "accountTheme": "खाता और थीम"
+    },
     "viewAllAlerts": "सभी देखें",
     "slideToAllowChildExit": "बाहर जाने के लिए स्लाइड करें",
     "spotlightPrev": "पिछला अलर्ट",
@@ -913,6 +925,24 @@
       "title": "ऑफिस पोर्टल आवश्यक",
       "body": "समिति और कोषाध्यक्ष टूल OpenGate Office Web Portal पर हैं। गार्ड या निवासी खाते के लिए साइन आउट करें।",
       "signOut": "साइन आउट"
+    },
+    "guard": {
+      "retries": "पुनः प्रयास: {{count}}",
+      "toolsSlice2": "स्लाइस 2 में अतिथि OTP, डेली हेल्प और वाहन टूल जोड़े जाएंगे।"
+    },
+    "resident": {
+      "recentToday": "आज की हाल की प्रविष्टियाँ",
+      "communityTab": "समुदाय",
+      "sliceStub": "अगले स्लाइस में आएगा।"
+    },
+    "guard": {
+      "retries": "पुनः प्रयास: {{count}}",
+      "toolsSlice2": "स्लाइस 2 में अतिथि OTP, डेली हेल्प और वाहन टूल जोड़े जाएंगे।"
+    },
+    "resident": {
+      "recentToday": "आज की हाल की प्रविष्टियाँ",
+      "communityTab": "समुदाय",
+      "sliceStub": "अगले स्लाइस में आएगा।"
     },
     "home": {
       "residentTitle": "होम",

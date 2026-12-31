@@ -46,7 +46,7 @@
   },
   "auth": {
     "loginTitle": "Welcome to OpenGate",
-    "identifier": "Email or ID",
+    "identifier": "Phone, email or ID",
     "secret": "Password or gate PIN",
     "submit": "Sign in",
     "deviceLabel": "Device name",
@@ -101,6 +101,8 @@
     "queueItem": "Queued request",
     "flush": "Sync now",
     "syncFailed": "Some queued entries could not sync. Try again.",
+    "discardQueued": "Discard",
+    "flipCamera": "Flip camera",
     "takePhoto": "Take photo",
     "retakePhoto": "Retake",
     "removePhoto": "Remove photo",
@@ -443,6 +445,16 @@
     "confirmLeaveAtGate": "Tap again to leave",
     "actionNeededAtGate": "Action needed at gate",
     "childSecurityAlert": "Child security alert",
+    "deliveryAtGate": "Delivery at gate",
+    "visitorAtGate": "Visitor at gate",
+    "pendingRequests": "Pending requests",
+    "recentActivity": "Recent activity",
+    "quickActions": {
+      "gateAlerts": "Gate alerts",
+      "guestPasses": "Guest passes",
+      "community": "Community",
+      "accountTheme": "Account & theme"
+    },
     "viewAllAlerts": "View all",
     "slideToAllowChildExit": "Slide to allow exit",
     "spotlightPrev": "Previous alert",
@@ -913,6 +925,15 @@
       "title": "Office portal required",
       "body": "Committee and treasurer tools run on the OpenGate Office Web Portal. Sign out to use a guard or resident account on this device.",
       "signOut": "Sign out"
+    },
+    "guard": {
+      "retries": "Retries: {{count}}",
+      "toolsSlice2": "Slice 2 adds Guest OTP, Daily Help, and Vehicle tools here."
+    },
+    "resident": {
+      "recentToday": "Recent entries today",
+      "communityTab": "Community",
+      "sliceStub": "Coming in a later slice."
     },
     "home": {
       "residentTitle": "Home",

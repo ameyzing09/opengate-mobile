@@ -1,5 +1,5 @@
-import { RoleHomeScreen } from '@/features/home/RoleHomeScreen'
+import { GuardConsoleScreen } from '@/features/guard/GuardConsoleScreen'
 
 export default function GuardHomeRoute() {
-  return <RoleHomeScreen role="GUARD" titleKey="mobile.home.guardTitle" />
+  return <GuardConsoleScreen />
 }

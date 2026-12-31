@@ -5,8 +5,8 @@ import GorhomBottomSheet, {
   type BottomSheetBackdropProps,
 } from '@gorhom/bottom-sheet'
 import type { BottomSheetMethods } from '@gorhom/bottom-sheet/lib/typescript/types'
-import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { Keyboard, Platform, Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
@@ -20,6 +20,7 @@ type Props = {
   footer?: ReactNode
   headerAppend?: ReactNode
   closeAccessibilityLabel: string
+  snapPoints?: string[]
 }
 
 export function BottomSheet({
@@ -30,17 +31,30 @@ export function BottomSheet({
   footer,
   headerAppend,
   closeAccessibilityLabel,
+  snapPoints: snapPointsProp,
 }: Props) {
   const sheetRef = useRef<BottomSheetMethods>(null)
   const openRef = useRef(open)
+  const [keyboardOpen, setKeyboardOpen] = useState(false)
   const { tokens } = useTheme()
   const insets = useSafeAreaInsets()
-  const snapPoints = useMemo(() => ['52%', '88%'], [])
+  const snapPoints = useMemo(() => snapPointsProp ?? ['52%', '88%'], [snapPointsProp])
   const animationConfigs = useBottomSheetSpringConfigs(SPRINGS.sheet)
 
   useEffect(() => {
     openRef.current = open
   }, [open])
+
+  useEffect(() => {
+    const showEvent = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
+    const hideEvent = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
+    const showSub = Keyboard.addListener(showEvent, () => setKeyboardOpen(true))
+    const hideSub = Keyboard.addListener(hideEvent, () => setKeyboardOpen(false))
+    return () => {
+      showSub.remove()
+      hideSub.remove()
+    }
+  }, [])
 
   useEffect(() => {
     if (open) sheetRef.current?.snapToIndex(0)
@@ -61,10 +75,13 @@ export function BottomSheet({
         appearsOnIndex={0}
         disappearsOnIndex={-1}
         opacity={0.45}
-        pressBehavior="close"
+        pressBehavior={keyboardOpen ? 'none' : 'close'}
+        onPress={() => {
+          if (keyboardOpen) Keyboard.dismiss()
+        }}
       />
     ),
-    [],
+    [keyboardOpen],
   )
 
   return (
@@ -86,6 +103,7 @@ export function BottomSheet({
       handleIndicatorStyle={{ backgroundColor: tokens.borderSubtle }}
       keyboardBehavior="interactive"
       keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize"
       style={styles.sheetLayer}
     >
       <View style={styles.sheet}>
@@ -108,7 +126,11 @@ export function BottomSheet({
             </Pressable>
           </View>
         </View>
-        <BottomSheetScrollView style={styles.scroll} contentContainerStyle={styles.body}>
+        <BottomSheetScrollView
+          style={styles.scroll}
+          contentContainerStyle={styles.body}
+          keyboardShouldPersistTaps="handled"
+        >
           {children}
         </BottomSheetScrollView>
         {footer ? (
