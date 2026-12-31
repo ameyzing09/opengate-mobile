@@ -33,7 +33,7 @@ export function QuickEntrySheet({ open, onClose, onLogged }: Props) {
     <>
       <BottomSheet
         open={open && !cameraOpen}
-        snapPoints={['88%']}
+        scrollable
         title={t('gate.quickEntryTitle')}
         onClose={onClose}
         closeAccessibilityLabel={t('a11y.close')}

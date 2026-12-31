@@ -54,7 +54,14 @@ jest.mock('lucide-react-native', () => {
 
 jest.mock('@gorhom/bottom-sheet', () => {
   const { View } = require('react-native') as typeof import('react-native')
-  return { __esModule: true, default: View, BottomSheetScrollView: View, useBottomSheetSpringConfigs: () => ({}) }
+  return {
+    __esModule: true,
+    default: View,
+    BottomSheetScrollView: View,
+    BottomSheetView: View,
+    BottomSheetFooter: View,
+    useBottomSheetSpringConfigs: () => ({}),
+  }
 })
 
 jest.mock('expo-camera', () => {

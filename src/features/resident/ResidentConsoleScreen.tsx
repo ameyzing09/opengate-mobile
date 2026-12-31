@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
@@ -13,20 +13,27 @@ import { ResidentPassesTab } from '@/features/resident/passes/ResidentPassesTab'
 import { ResidentGateAlertsTab } from '@/features/resident/ResidentGateAlertsTab'
 import { GateForegroundArrivalBanner } from '@/features/resident/GateForegroundArrivalBanner'
 import { useResidentGateFeed } from '@/features/resident/useResidentGateFeed'
+import { MyFlatVehiclesSheet } from '@/features/resident/MyFlatVehiclesSheet'
+import { VisitorPhotoSheet } from '@/features/resident/VisitorPhotoSheet'
+import { CreateGuestPassSheet } from '@/features/resident/passes/CreateGuestPassSheet'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 import type { GateEntry } from '@/core/api/gateSchemas'
+import type { GuestPass } from '@/core/passes/passSchemas'
 
 export function ResidentConsoleScreen() {
   const { t } = useTranslation()
   const router = useRouter()
   const { tokens } = useTheme()
-  const { auth } = useServices()
+  const { auth, gate } = useServices()
   const [tab, setTab] = useState('home')
   const [accountOpen, setAccountOpen] = useState(false)
   const [bannerEntry, setBannerEntry] = useState<GateEntry | null>(null)
   const [sheenToken, setSheenToken] = useState(0)
   const [passesCreateOpen, setPassesCreateOpen] = useState(false)
+  const [vehiclesOpen, setVehiclesOpen] = useState(false)
+  const [photoEntry, setPhotoEntry] = useState<string | null>(null)
+  const onPassCreatedRef = useRef<((pass: GuestPass) => void) | null>(null)
 
   const onNewPendingEntry = useCallback((entry: GateEntry) => {
     setSheenToken((token) => token + 1)
@@ -77,6 +84,23 @@ export function ResidentConsoleScreen() {
         accountSheetOpen={accountOpen}
         onAccountSheetOpenChange={setAccountOpen}
         onSignOut={() => void auth.logout().then(() => router.replace('/login'))}
+        sheets={
+          <>
+            <MyFlatVehiclesSheet open={vehiclesOpen} onClose={() => setVehiclesOpen(false)} />
+            <CreateGuestPassSheet
+              open={passesCreateOpen}
+              onClose={() => setPassesCreateOpen(false)}
+              onCreated={(pass) => onPassCreatedRef.current?.(pass)}
+            />
+            <VisitorPhotoSheet
+              open={Boolean(photoEntry)}
+              entryId={photoEntry}
+              onClose={() => setPhotoEntry(null)}
+              loadPhoto={(id) => gate.fetchEntryPhotoUri(id)}
+              evictPhoto={(id) => gate.evictPhoto(id)}
+            />
+          </>
+        }
         footer={<FloatingTabBar items={items} activeId={tab} onSelect={setTab} />}
       >
         {tab === 'home' ? (
@@ -89,6 +113,8 @@ export function ResidentConsoleScreen() {
             onGuestPasses={() => setTab('passes')}
             onCommunity={() => setTab('community')}
             onAccountTheme={() => setAccountOpen(true)}
+            onOpenVehicles={() => setVehiclesOpen(true)}
+            onOpenPhoto={(entryId) => setPhotoEntry(entryId)}
           />
         ) : null}
         {tab === 'alerts' ? (
@@ -99,13 +125,14 @@ export function ResidentConsoleScreen() {
             error={error}
             refresh={refresh}
             decide={decide}
+            onOpenPhoto={(entryId) => setPhotoEntry(entryId)}
           />
         ) : null}
         {tab === 'passes' ? (
           <ResidentPassesTab
             active={tab === 'passes'}
-            createOpen={passesCreateOpen}
-            onCreateOpenChange={setPassesCreateOpen}
+            onCreateOpen={() => setPassesCreateOpen(true)}
+            onPassCreatedRef={onPassCreatedRef}
           />
         ) : null}
         {tab === 'community' ? (

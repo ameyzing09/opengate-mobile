@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { ScrollView, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { Vehicle, VehicleType } from '@/core/vehicles/vehicleSchemas'
 import { ApiRequestError } from '@/core/http/apiErrorMessage'
@@ -83,74 +83,13 @@ export function MyFlatVehiclesSheet({ open, onClose }: Props) {
     }
   }
 
-  const body = loading ? (
-    <Text style={{ color: tokens.textMuted }}>{t('app.loading')}</Text>
-  ) : (
-    <ScrollView contentContainerStyle={{ gap: tokens.spaceControlGap }}>
-      {error ? (
-        <Text accessibilityRole="alert" style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>
-          {error}
-        </Text>
-      ) : null}
-      {rows.length === 0 ? (
-        <Text style={{ color: tokens.textMuted }}>{t('vehicles.myFlatEmpty')}</Text>
-      ) : (
-        rows.map((row) => (
-          <View key={row.id} style={[styles.card, { borderColor: tokens.borderSubtle }]}>
-            <Text style={[tabularNums, { fontFamily: fontFamilies.semiBold, color: tokens.textPrimary }]}>
-              {row.displayPlate}
-            </Text>
-            <Text style={{ color: tokens.textMuted }}>{t(`vehicles.type.${row.vehicleType}`)}</Text>
-            {row.makeModel ? <Text style={{ color: tokens.textMuted }}>{row.makeModel}</Text> : null}
-            {row.stickerNumber ? (
-              <Badge label={t('vehicles.sticker', { number: row.stickerNumber })} tone="accent" />
-            ) : null}
-            <ConfirmTapButton
-              label={t('vehicles.remove')}
-              confirmLabel={t('flatKyc.confirmDelete')}
-              loading={removingId === row.id}
-              onConfirm={() => void removeVehicle(row.id)}
-            />
-          </View>
-        ))
-      )}
-      <BottomSheetPillInput
-        accessibilityLabel={t('vehicles.plateLabel')}
-        placeholder={t('vehicles.searchPlaceholder')}
-        value={plate}
-        onChangeText={(v) => setPlate(v.toUpperCase())}
-      />
-      <View style={styles.chips}>
-        {TYPES.map((type) => (
-          <TactileButton
-            key={type}
-            variant={vehicleType === type ? 'primary' : 'ghost'}
-            label={t(`vehicles.type.${type}`)}
-            onPress={() => setVehicleType(type)}
-          />
-        ))}
-      </View>
-      <BottomSheetPillInput
-        accessibilityLabel={t('mobile.vehicles.makeModel')}
-        placeholder={t('mobile.vehicles.makeModelOptional')}
-        value={makeModel}
-        onChangeText={setMakeModel}
-      />
-      {addError ? (
-        <Text accessibilityRole="alert" style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>
-          {addError}
-        </Text>
-      ) : null}
-    </ScrollView>
-  )
-
   return (
     <BottomSheet
       open={open}
+      scrollable
       title={t('vehicles.myFlatTitle')}
       onClose={onClose}
       closeAccessibilityLabel={t('a11y.close')}
-      snapPoints={['70%', '92%']}
       footer={
         <TactileButton
           label={t('vehicles.addAction')}
@@ -160,7 +99,66 @@ export function MyFlatVehiclesSheet({ open, onClose }: Props) {
         />
       }
     >
-      {body}
+      {loading ? (
+        <Text style={{ color: tokens.textMuted }}>{t('app.loading')}</Text>
+      ) : (
+        <View style={{ gap: tokens.spaceControlGap }}>
+          {error ? (
+            <Text accessibilityRole="alert" style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>
+              {error}
+            </Text>
+          ) : null}
+          {rows.length === 0 ? (
+            <Text style={{ color: tokens.textMuted }}>{t('vehicles.myFlatEmpty')}</Text>
+          ) : (
+            rows.map((row) => (
+              <View key={row.id} style={[styles.card, { borderColor: tokens.borderSubtle }]}>
+                <Text style={[tabularNums, { fontFamily: fontFamilies.semiBold, color: tokens.textPrimary }]}>
+                  {row.displayPlate}
+                </Text>
+                <Text style={{ color: tokens.textMuted }}>{t(`vehicles.type.${row.vehicleType}`)}</Text>
+                {row.makeModel ? <Text style={{ color: tokens.textMuted }}>{row.makeModel}</Text> : null}
+                {row.stickerNumber ? (
+                  <Badge label={t('vehicles.sticker', { number: row.stickerNumber })} tone="accent" />
+                ) : null}
+                <ConfirmTapButton
+                  label={t('vehicles.remove')}
+                  confirmLabel={t('flatKyc.confirmDelete')}
+                  loading={removingId === row.id}
+                  onConfirm={() => void removeVehicle(row.id)}
+                />
+              </View>
+            ))
+          )}
+          <BottomSheetPillInput
+            accessibilityLabel={t('vehicles.plateLabel')}
+            placeholder={t('vehicles.searchPlaceholder')}
+            value={plate}
+            onChangeText={(v) => setPlate(v.toUpperCase())}
+          />
+          <View style={styles.chips}>
+            {TYPES.map((type) => (
+              <TactileButton
+                key={type}
+                variant={vehicleType === type ? 'primary' : 'ghost'}
+                label={t(`vehicles.type.${type}`)}
+                onPress={() => setVehicleType(type)}
+              />
+            ))}
+          </View>
+          <BottomSheetPillInput
+            accessibilityLabel={t('mobile.vehicles.makeModel')}
+            placeholder={t('mobile.vehicles.makeModelOptional')}
+            value={makeModel}
+            onChangeText={setMakeModel}
+          />
+          {addError ? (
+            <Text accessibilityRole="alert" style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>
+              {addError}
+            </Text>
+          ) : null}
+        </View>
+      )}
     </BottomSheet>
   )
 }

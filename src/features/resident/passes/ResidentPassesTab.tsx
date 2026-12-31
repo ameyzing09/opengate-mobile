@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type MutableRefObject } from 'react'
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { formatFlatLabel } from '@/core/gate/formatFlatLabel'
@@ -7,14 +7,18 @@ import { SurfaceCard } from '@/design-system/primitives/SurfaceCard'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
-import { CreateGuestPassSheet } from '@/features/resident/passes/CreateGuestPassSheet'
 import { GuestPassCard } from '@/features/resident/passes/GuestPassCard'
 import { useResidentPasses } from '@/features/resident/passes/useResidentPasses'
 import { useServices } from '@/providers/ServicesProvider'
+import type { GuestPass } from '@/core/passes/passSchemas'
 
-type Props = { active: boolean; createOpen: boolean; onCreateOpenChange: (open: boolean) => void }
+type Props = {
+  active: boolean
+  onCreateOpen: () => void
+  onPassCreatedRef: MutableRefObject<((pass: GuestPass) => void) | null>
+}
 
-export function ResidentPassesTab({ active, createOpen, onCreateOpenChange }: Props) {
+export function ResidentPassesTab({ active, onCreateOpen, onPassCreatedRef }: Props) {
   const { t } = useTranslation()
   const { tokens } = useTheme()
   const { auth, sessionStore, flatDirectory } = useServices()
@@ -36,6 +40,13 @@ export function ResidentPassesTab({ active, createOpen, onCreateOpenChange }: Pr
     })
   }, [flatDirectory, sessionStore, user?.flatId])
 
+  useEffect(() => {
+    onPassCreatedRef.current = (pass) => setPasses((prev) => [pass, ...prev])
+    return () => {
+      onPassCreatedRef.current = null
+    }
+  }, [onPassCreatedRef, setPasses])
+
   if (loading) return <SkeletonList count={4} />
   if (error) {
     return (
@@ -47,44 +58,37 @@ export function ResidentPassesTab({ active, createOpen, onCreateOpenChange }: Pr
   }
 
   return (
-    <>
-      <ScrollView
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => {
-              setRefreshing(true)
-              void refresh().finally(() => setRefreshing(false))
-            }}
+    <ScrollView
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true)
+            void refresh().finally(() => setRefreshing(false))
+          }}
+        />
+      }
+      contentContainerStyle={{ gap: tokens.spaceControlGap, paddingBottom: 24 }}
+    >
+      <TactileButton label={t('passes.createFab')} onPress={onCreateOpen} />
+      {passes.length === 0 ? (
+        <SurfaceCard>
+          <Text style={{ color: tokens.textMuted, fontFamily: fontFamilies.regular }}>{t('passes.empty')}</Text>
+        </SurfaceCard>
+      ) : (
+        passes.map((pass) => (
+          <GuestPassCard
+            key={pass.id}
+            pass={pass}
+            societyName={societyName}
+            flatLabel={flatLabel}
+            onRevoked={(updated) =>
+              setPasses((prev) => prev.map((row) => (row.id === updated.id ? updated : row)))
+            }
           />
-        }
-        contentContainerStyle={{ gap: tokens.spaceControlGap, paddingBottom: 24 }}
-      >
-        <TactileButton label={t('passes.createFab')} onPress={() => onCreateOpenChange(true)} />
-        {passes.length === 0 ? (
-          <SurfaceCard>
-            <Text style={{ color: tokens.textMuted, fontFamily: fontFamilies.regular }}>{t('passes.empty')}</Text>
-          </SurfaceCard>
-        ) : (
-          passes.map((pass) => (
-            <GuestPassCard
-              key={pass.id}
-              pass={pass}
-              societyName={societyName}
-              flatLabel={flatLabel}
-              onRevoked={(updated) =>
-                setPasses((prev) => prev.map((row) => (row.id === updated.id ? updated : row)))
-              }
-            />
-          ))
-        )}
-      </ScrollView>
-      <CreateGuestPassSheet
-        open={createOpen}
-        onClose={() => onCreateOpenChange(false)}
-        onCreated={(pass) => setPasses((prev) => [pass, ...prev])}
-      />
-    </>
+        ))
+      )}
+    </ScrollView>
   )
 }
 

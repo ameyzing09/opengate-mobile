@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import Animated, { FadeInDown, FadeOutUp } from 'react-native-reanimated'
 import { ChevronLeft, ChevronRight } from 'lucide-react-native'
@@ -14,7 +14,7 @@ import { canShowLeaveAtGate } from '@/features/resident/pendingGateUiRules'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies, tabularNums } from '@/design-system/tokens'
 import { hapticLight } from '@/design-system/motion'
-
+import { pendingGateSpotlightStyles as styles } from '@/design-system/primitives/pendingGateSpotlightStyles'
 type Props = {
   entries: GateEntry[]
   index: number
@@ -27,7 +27,6 @@ type Props = {
   approveSucceeded?: boolean
   sheenToken?: number
 }
-
 export function PendingGateSpotlight({
   entries,
   index,
@@ -148,20 +147,3 @@ export function PendingGateSpotlight({
     </Animated.View>
   )
 }
-
-const styles = StyleSheet.create({
-  topStrip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  liveLabel: { flexDirection: 'row', alignItems: 'center' },
-  headerLabel: { fontSize: 15, flex: 1, minWidth: 0 },
-  rightCluster: { flexDirection: 'row', alignItems: 'center' },
-  pager: { flexDirection: 'row', alignItems: 'center' },
-  pagerHit: { justifyContent: 'center', alignItems: 'center' },
-  page: { fontSize: 13, minWidth: 48, textAlign: 'center' },
-  viewAllHit: { justifyContent: 'center', paddingHorizontal: 4 },
-  viewAllLabel: { fontSize: 14 },
-  row: { flexDirection: 'row', flexWrap: 'wrap' },
-})

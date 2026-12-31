@@ -32,6 +32,7 @@ export function AccountSheet({ open, onClose, unsyncedCount = 0, onSignOut }: Pr
   return (
     <BottomSheet
       open={open}
+      scrollable={false}
       title={t('account.title')}
       onClose={onClose}
       closeAccessibilityLabel={t('a11y.close')}

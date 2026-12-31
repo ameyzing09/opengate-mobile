@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import { useState } from 'react'
 import { ScrollView, StyleSheet, Text, View, type ViewProps } from 'react-native'
+import { screenShellStyles as styles } from '@/design-system/primitives/screenShellStyles'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -143,30 +144,3 @@ export function ScreenShell({
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  host: { flex: 1 },
-  root: { flex: 1 },
-  safe: { flex: 1 },
-  version: { textAlign: 'center', fontSize: 11, marginTop: 2, zIndex: 2 },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    gap: 8,
-    zIndex: 10,
-    elevation: 8,
-  },
-  backSpacer: { width: 44 },
-  title: { flex: 1, fontSize: 18, textAlign: 'center' },
-  headerEnd: { flexDirection: 'row', alignItems: 'center', gap: 4, minWidth: 44 },
-  accountBtn: { zIndex: 11 },
-  flex: { flex: 1 },
-  content: { paddingHorizontal: 16, paddingTop: 8, gap: 16 },
-  sheetLayer: {
-    ...StyleSheet.absoluteFill,
-    zIndex: 200,
-    elevation: 200,
-  },
-})

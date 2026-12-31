@@ -1,6 +1,7 @@
 export { ScreenShell } from '@/design-system/primitives/ScreenShell'
 export { FloatingTabBar, type TabItem } from '@/design-system/primitives/FloatingTabBar'
 export { BottomSheet } from '@/design-system/primitives/BottomSheet'
+export { Stack } from '@/design-system/primitives/Stack'
 export { SurfaceCard } from '@/design-system/primitives/SurfaceCard'
 export { TactileButton } from '@/design-system/primitives/TactileButton'
 export { SlideToSubmitButton } from '@/design-system/primitives/SlideToSubmitButton'

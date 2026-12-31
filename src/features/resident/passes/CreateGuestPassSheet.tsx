@@ -59,10 +59,10 @@ export function CreateGuestPassSheet({ open, onClose, onCreated }: Props) {
   return (
     <BottomSheet
       open={open}
+      scrollable={false}
       title={t('passes.createTitle')}
       onClose={onClose}
       closeAccessibilityLabel={t('a11y.close')}
-      snapPoints={['60%', '88%']}
       footer={
         <TactileButton
           label={t('passes.createAction')}

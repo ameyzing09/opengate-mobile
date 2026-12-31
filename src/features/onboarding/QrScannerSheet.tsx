@@ -71,6 +71,7 @@ export function QrScannerSheet({ open, onClose, onScan }: Props) {
   return (
     <BottomSheet
       open={open}
+      scrollable={false}
       title={t('mobile.qr.title')}
       onClose={onClose}
       closeAccessibilityLabel={t('a11y.close')}

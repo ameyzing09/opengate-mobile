@@ -10,6 +10,8 @@ alwaysApply: false
 - Min touch target **`tokens.touchTarget` (44×44)**. Use Reanimated **transform/opacity** on the UI thread only.
 - Springs from `@/design-system/motion.ts` (`SPRINGS.snappy`, `SPRINGS.sheet`, `SPRINGS.checkDraw`).
 - Use `expo-haptics` on meaningful taps; `@gorhom/bottom-sheet` with pinned header, scroll body, safe-area footer, keyboard avoidance.
+- **Docked `BottomSheet`**: never pass `bottomInset` to gorhom (flush `bottom: 0`; pad content/footer with safe area). Use **`enableDynamicSizing`** only — no hardcoded `%` `snapPoints`.
+- **Sheet mount point**: never mount `<BottomSheet>` / `*Sheet` inside `*Tab.tsx`, `*Panel.tsx`, or `ScrollView`; mount in `*Screen.tsx` → `ScreenShell` `sheets`. Never nest vertical `ScrollView` inside `*Sheet.tsx` (use `scrollable` on the primitive).
 - Respect `SafeAreaView` and `dockClearance` above tab bars and FABs.
 - Every floating toast/banner overlay MUST offset vertically with `useSafeAreaInsets().top` plus token spacing (never hardcoded `top` pixel constants).
 - Always key stateful or animated item views and action controls by stable entity `id` (`key={item.id}`, never array index); scope per-item loading/success state by `itemId` so shifting lists never leak state onto the next row.

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
+import { Stack } from '@/design-system/primitives/Stack'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { ListOrdered, Plus, Shield, Wrench } from 'lucide-react-native'
@@ -70,14 +71,16 @@ export function GuardConsoleScreen() {
         />
       }
     >
-      <OfflineBanner offline={offline} />
-      <View>
-        {tab === 'feed' ? <GuardFeedTab active={tab === 'feed'} refreshNonce={feedRefreshNonce} /> : null}
-        {tab === 'queue' ? <GuardOfflineQueueTab active={tab === 'queue'} /> : null}
-        {tab === 'tools' ? (
-          <GuardToolsTab onPassVerified={() => setFeedRefreshNonce((n) => n + 1)} />
-        ) : null}
-      </View>
+      <Stack gap="section">
+        <OfflineBanner offline={offline} />
+        <View>
+          {tab === 'feed' ? <GuardFeedTab active={tab === 'feed'} refreshNonce={feedRefreshNonce} /> : null}
+          {tab === 'queue' ? <GuardOfflineQueueTab active={tab === 'queue'} /> : null}
+          {tab === 'tools' ? (
+            <GuardToolsTab onPassVerified={() => setFeedRefreshNonce((n) => n + 1)} />
+          ) : null}
+        </View>
+      </Stack>
     </ScreenShell>
   )
 }

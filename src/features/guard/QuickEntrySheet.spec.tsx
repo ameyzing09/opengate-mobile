@@ -26,6 +26,8 @@ jest.mock('@gorhom/bottom-sheet', () => {
     default: BottomSheet,
     BottomSheetBackdrop: View,
     BottomSheetScrollView: View,
+    BottomSheetView: View,
+    BottomSheetFooter: View,
     BottomSheetTextInput: TextInput,
     useBottomSheetSpringConfigs: () => ({}),
   }

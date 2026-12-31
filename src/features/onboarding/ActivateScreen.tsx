@@ -3,7 +3,6 @@ import { StyleSheet, Text } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useServices } from '@/providers/ServicesProvider'
-import { ApiRequestError } from '@/core/http/apiErrorMessage'
 import { parseOnboardingQr, splitFlatLabel } from '@/core/onboarding/onboardingQrParser'
 import { ScreenShell } from '@/design-system/primitives/ScreenShell'
 import { SegmentedControl } from '@/design-system/primitives/SegmentedControl'
@@ -11,6 +10,10 @@ import { PillInput } from '@/design-system/primitives/PillInput'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { QrScannerSheet } from '@/features/onboarding/QrScannerSheet'
 import { ActivatePendingView } from '@/features/onboarding/ActivatePendingView'
+import {
+  submitActivateInvite,
+  submitActivateRequest,
+} from '@/features/onboarding/activateScreenSubmit'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 
@@ -82,59 +85,9 @@ export function ActivateScreen() {
     setError(null)
   }
 
-  const submitInvite = async () => {
-    if (!phone.trim() && !email.trim()) {
-      setError(t('mobile.errors.contactRequired'))
-      return
-    }
+  const runSubmit = () => {
     setLoading(true)
     setError(null)
-    try {
-      await onboarding.activate({
-        mode,
-        wing: wing.trim(),
-        flatNumber: flatNumber.trim(),
-        code: code.trim(),
-        displayName: displayName.trim(),
-        phone: phone.trim() || undefined,
-        email: email.trim() || undefined,
-        password,
-      })
-      router.replace('/(resident)')
-    } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : t('mobile.errors.generic'))
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const submitRequest = async () => {
-    if (!selfRegEnabled) {
-      setError(t('mobile.activate.selfRegDisabled'))
-      return
-    }
-    if (!phone.trim() && !email.trim()) {
-      setError(t('mobile.errors.contactRequired'))
-      return
-    }
-    setLoading(true)
-    setError(null)
-    try {
-      await onboarding.submitRegistrationRequest({
-        wing: wing.trim(),
-        flatNumber: flatNumber.trim(),
-        displayName: displayName.trim(),
-        phone: phone.trim() || undefined,
-        email: email.trim() || undefined,
-        password,
-        residentType: 'OWNER',
-      })
-      setPending(true)
-    } catch (err) {
-      setError(err instanceof ApiRequestError ? err.message : t('mobile.errors.generic'))
-    } finally {
-      setLoading(false)
-    }
   }
 
   if (pending) {
@@ -191,7 +144,34 @@ export function ActivateScreen() {
       <TactileButton
         label={flow === 'invite' ? t('mobile.activate.submitInvite') : t('mobile.activate.submitRequest')}
         loading={loading}
-        onPress={() => void (flow === 'invite' ? submitInvite() : submitRequest())}
+        onPress={() => {
+          runSubmit()
+          void (async () => {
+            if (flow === 'invite') {
+              const msg = await submitActivateInvite(onboarding, router, {
+                mode,
+                wing,
+                flatNumber,
+                code,
+                displayName,
+                phone,
+                email,
+                password,
+              }, t)
+              if (msg) setError(msg)
+            } else {
+              const result = await submitActivateRequest(
+                onboarding,
+                { wing, flatNumber, displayName, phone, email, password },
+                selfRegEnabled,
+                t,
+              )
+              if (result.error) setError(result.error)
+              else if (result.pending) setPending(true)
+            }
+            setLoading(false)
+          })()
+        }}
       />
     </ScreenShell>
   )

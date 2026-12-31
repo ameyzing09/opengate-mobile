@@ -2,7 +2,6 @@ import * as Crypto from 'expo-crypto'
 import {
   gateEntrySchema,
   parseGateEntryList,
-  photoUploadResponseSchema,
   syncBatchResultSchema,
   type GateEntry,
 } from '@/core/api/gateSchemas'
@@ -14,7 +13,7 @@ import type { IHttpClient } from '@/core/interfaces/IHttpClient'
 import type { INetworkMonitor } from '@/core/interfaces/INetworkMonitor'
 import type { IOfflineQueueStore } from '@/core/interfaces/IOfflineQueueStore'
 import type { IPhotoCompressionService } from '@/core/interfaces/IPhotoCompressionService'
-import { joinUrl } from '@/core/http/urlUtils'
+import { gateEntryPhotoRemoteUrl, uploadGateEntryPhoto } from '@/core/gate/gateEntryPhotoApi'
 import { getApiErrorMessage } from '@/core/http/apiErrorMessage'
 import { shouldQueueGateEntryOnFailure } from '@/core/gate/shouldQueueGateEntryOnFailure'
 import {
@@ -82,7 +81,7 @@ export class GateService {
     const online = await this.networkMonitor.isOnline()
     if (online && photoUri) {
       try {
-        photoObjectKey = await this.uploadPhoto(photoUri)
+        photoObjectKey = await uploadGateEntryPhoto(this.http, this.photoCompression, photoUri)
       } catch {
         photoObjectKey = undefined
       }
@@ -153,7 +152,7 @@ export class GateService {
   }
 
   async fetchEntryPhotoUri(entryId: string): Promise<string> {
-    const remote = await this.entryPhotoRemoteUrl(entryId)
+    const remote = await gateEntryPhotoRemoteUrl(this.sessionStore, entryId)
     this.photoRemoteByEntry.set(entryId, remote)
     return this.mediaCache.resolveAuthenticatedUri(remote)
   }
@@ -195,26 +194,4 @@ export class GateService {
     })
   }
 
-  private async uploadPhoto(photoUri: string): Promise<string> {
-    const part = await this.photoCompression.compressImageForUpload(photoUri)
-    const form = new FormData()
-    form.append('file', {
-      uri: part.uri,
-      name: part.name,
-      type: part.type,
-    } as unknown as Blob)
-    const raw = await this.http.request<unknown>('/api/v1/gate/photos', {
-      method: 'POST',
-      bodyForm: form,
-    })
-    return photoUploadResponseSchema.parse(raw).photoObjectKey
-  }
-
-  private async entryPhotoRemoteUrl(entryId: string): Promise<string> {
-    const config = await this.sessionStore.loadSocietyConfig()
-    if (!config?.baseUrl) {
-      throw new Error('Society is not bound')
-    }
-    return joinUrl(config.baseUrl, `/api/v1/gate/entries/${entryId}/photo`)
-  }
 }

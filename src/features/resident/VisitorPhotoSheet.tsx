@@ -1,5 +1,5 @@
-import { Image, StyleSheet, Text, View } from 'react-native'
-import { useEffect, useState } from 'react'
+import { Image, StyleSheet, Text, useWindowDimensions } from 'react-native'
+import { useEffect, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BottomSheet } from '@/design-system/primitives/BottomSheet'
 import { SkeletonCard } from '@/design-system/primitives/Skeleton'
@@ -18,8 +18,22 @@ type Props = {
 export function VisitorPhotoSheet({ open, entryId, onClose, loadPhoto, evictPhoto }: Props) {
   const { t } = useTranslation()
   const { tokens } = useTheme()
+  const { width, height } = useWindowDimensions()
   const [uri, setUri] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+
+  const imageStyle = useMemo(
+    () => [
+      styles.image,
+      {
+        aspectRatio: 4 / 3,
+        width: '100%' as const,
+        maxHeight: height * 0.45,
+        maxWidth: width - 40,
+      },
+    ],
+    [height, width],
+  )
 
   useEffect(() => {
     if (!open || !entryId) {
@@ -51,6 +65,7 @@ export function VisitorPhotoSheet({ open, entryId, onClose, loadPhoto, evictPhot
   return (
     <BottomSheet
       open={open}
+      scrollable={false}
       title={t('resident.visitorPhoto')}
       onClose={handleClose}
       closeAccessibilityLabel={t('a11y.close')}
@@ -59,15 +74,14 @@ export function VisitorPhotoSheet({ open, entryId, onClose, loadPhoto, evictPhot
       {error ? (
         <Text style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>{error}</Text>
       ) : uri ? (
-        <Image source={{ uri }} style={styles.image} accessibilityLabel={t('resident.visitorPhoto')} />
+        <Image source={{ uri }} style={imageStyle} accessibilityLabel={t('resident.visitorPhoto')} />
       ) : (
         <SkeletonCard />
       )}
-      <View />
     </BottomSheet>
   )
 }
 
 const styles = StyleSheet.create({
-  image: { width: '100%', height: 280, borderRadius: 16 },
+  image: { borderRadius: 16 },
 })
