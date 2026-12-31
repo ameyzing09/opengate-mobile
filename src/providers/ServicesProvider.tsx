@@ -1,5 +1,5 @@
 import { createContext, useContext, useMemo, type ReactNode } from 'react'
-import { createAppServices, type AppServices } from '@/app/createAppServices'
+import { createAppServices, type AppServices } from '@/providers/createAppServices'
 
 const ServicesContext = createContext<AppServices | null>(null)
 

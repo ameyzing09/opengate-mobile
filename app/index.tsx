@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Redirect, type Href } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { useServices } from '@/app/ServicesProvider'
+import { useServices } from '@/providers/ServicesProvider'
 import { isOfficeRole } from '@/core/domain/roles'
 import { AppLoadingScreen } from '@/design-system/primitives/AppLoadingScreen'
 import { OfficeRoleRedirectScreen } from '@/features/auth/OfficeRoleRedirectScreen'
