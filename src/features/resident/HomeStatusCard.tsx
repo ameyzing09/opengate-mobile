@@ -35,9 +35,9 @@ export function HomeStatusCard({
 
   return (
     <SurfaceCard>
-      <View style={styles.row}>
+      <View style={[styles.row, { gap: tokens.spaceSectionGap }]}>
         <ProgressRing progress={ringProgress} />
-        <View style={styles.col}>
+        <View style={[styles.col, { gap: tokens.spaceControlGap }]}>
           <Text style={{ color: tokens.textMuted, fontFamily: fontFamilies.medium }}>
             {t('home.statusRing')}
           </Text>
@@ -68,8 +68,8 @@ export function HomeStatusCard({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: 'row', gap: 16, alignItems: 'center' },
-  col: { flex: 1, gap: 8 },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  col: { flex: 1 },
   kpi: { gap: 2 },
   kpiValue: { fontSize: 20 },
 })

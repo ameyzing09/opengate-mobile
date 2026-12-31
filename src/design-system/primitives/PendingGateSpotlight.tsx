@@ -6,7 +6,6 @@ import type { GateEntry } from '@/core/api/gateSchemas'
 import { SurfaceCard } from '@/design-system/primitives/SurfaceCard'
 import { SlideToSubmitButton } from '@/design-system/primitives/SlideToSubmitButton'
 import { ConfirmTapButton } from '@/design-system/primitives/ConfirmTapButton'
-import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { GateAlertCardBody } from '@/design-system/primitives/GateAlertCardBody'
 import { GateLivePulseDot } from '@/design-system/primitives/GateLivePulseDot'
 import { GateSpotlightSheen } from '@/design-system/primitives/GateSpotlightSheen'
@@ -14,6 +13,7 @@ import { gateSpotlightTitleKey, gateEntryVisual } from '@/features/resident/gate
 import { canShowLeaveAtGate } from '@/features/resident/pendingGateUiRules'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies, tabularNums } from '@/design-system/tokens'
+import { hapticLight } from '@/design-system/motion'
 
 type Props = {
   entries: GateEntry[]
@@ -60,21 +60,34 @@ export function PendingGateSpotlight({
         accessibilityLabel={t(titleKey)}
       >
         <GateSpotlightSheen urgent={visual.urgent} playToken={sheenToken} />
-        <View style={styles.topStrip}>
-          <View style={styles.liveLabel}>
+        <View
+          style={[
+            styles.topStrip,
+            { gap: tokens.spaceControlGap, marginBottom: tokens.spaceControlGap },
+          ]}
+        >
+          <View style={[styles.liveLabel, { gap: tokens.spaceControlGap, flex: 1, minWidth: 0 }]}>
             <GateLivePulseDot urgent={visual.urgent} />
-            <Text style={[styles.headerLabel, { color: tokens.textPrimary, fontFamily: fontFamilies.semiBold }]}>
+            <Text
+              numberOfLines={2}
+              style={[styles.headerLabel, { color: tokens.textPrimary, fontFamily: fontFamilies.semiBold }]}
+            >
               {t(titleKey)}
             </Text>
           </View>
-          <View style={styles.rightCluster}>
+          <View
+            style={[
+              styles.rightCluster,
+              { gap: tokens.spaceControlGap, flexShrink: 0 },
+            ]}
+          >
             {entries.length > 1 ? (
-              <View style={styles.pager}>
+              <View style={[styles.pager, { gap: tokens.spaceChipGap }]}>
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={t('resident.spotlightPrev')}
                   onPress={() => onIndexChange(Math.max(0, index - 1))}
-                  style={styles.pagerHit}
+                  style={[styles.pagerHit, { minWidth: tokens.touchTarget, minHeight: tokens.touchTarget }]}
                 >
                   <ChevronLeft size={18} color={tokens.textMuted} />
                 </Pressable>
@@ -85,14 +98,26 @@ export function PendingGateSpotlight({
                   accessibilityRole="button"
                   accessibilityLabel={t('resident.spotlightNext')}
                   onPress={() => onIndexChange(Math.min(entries.length - 1, index + 1))}
-                  style={styles.pagerHit}
+                  style={[styles.pagerHit, { minWidth: tokens.touchTarget, minHeight: tokens.touchTarget }]}
                 >
                   <ChevronRight size={18} color={tokens.textMuted} />
                 </Pressable>
               </View>
             ) : null}
             {onViewAll ? (
-              <TactileButton variant="ghost" label={t('resident.viewAllAlerts')} onPress={onViewAll} />
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={t('resident.viewAllAlerts')}
+                onPress={() => {
+                  void hapticLight()
+                  onViewAll()
+                }}
+                style={[styles.viewAllHit, { minHeight: tokens.touchTarget }]}
+              >
+                <Text style={[styles.viewAllLabel, { color: tokens.accent, fontFamily: fontFamilies.semiBold }]}>
+                  {t('resident.viewAllAlerts')}
+                </Text>
+              </Pressable>
             ) : null}
           </View>
         </View>
@@ -105,7 +130,7 @@ export function PendingGateSpotlight({
           resetKey={slideResetKey}
           onTrigger={onApprove}
         />
-        <View style={styles.row}>
+        <View style={[styles.row, { gap: tokens.spaceControlGap, marginTop: tokens.spaceControlGap }]}>
           <ConfirmTapButton
             label={t('resident.deny')}
             confirmLabel={t('resident.confirmDeny')}
@@ -129,14 +154,14 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 12,
-    gap: 8,
   },
-  liveLabel: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
-  headerLabel: { fontSize: 15, flexShrink: 1 },
-  rightCluster: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  pager: { flexDirection: 'row', alignItems: 'center', gap: 2 },
-  pagerHit: { minWidth: 36, minHeight: 36, justifyContent: 'center', alignItems: 'center' },
+  liveLabel: { flexDirection: 'row', alignItems: 'center' },
+  headerLabel: { fontSize: 15, flex: 1, minWidth: 0 },
+  rightCluster: { flexDirection: 'row', alignItems: 'center' },
+  pager: { flexDirection: 'row', alignItems: 'center' },
+  pagerHit: { justifyContent: 'center', alignItems: 'center' },
   page: { fontSize: 13, minWidth: 48, textAlign: 'center' },
-  row: { flexDirection: 'row', gap: 12, marginTop: 12, flexWrap: 'wrap' },
+  viewAllHit: { justifyContent: 'center', paddingHorizontal: 4 },
+  viewAllLabel: { fontSize: 14 },
+  row: { flexDirection: 'row', flexWrap: 'wrap' },
 })

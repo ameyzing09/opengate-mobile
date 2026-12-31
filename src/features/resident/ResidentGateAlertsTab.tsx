@@ -68,7 +68,7 @@ export function ResidentGateAlertsTab({
             }}
           />
         }
-        contentContainerStyle={styles.list}
+        contentContainerStyle={[styles.list, { gap: tokens.spaceControlGap }]}
       >
         <Text style={[styles.section, { color: tokens.textMuted, fontFamily: fontFamilies.semiBold }]}>
           {t('resident.pendingRequests')}
@@ -122,7 +122,7 @@ export function ResidentGateAlertsTab({
 }
 
 const styles = StyleSheet.create({
-  list: { gap: 12, paddingBottom: 24 },
+  list: {},
   center: { gap: 12 },
   section: { fontSize: 13, textTransform: 'uppercase', letterSpacing: 0.6 },
 })

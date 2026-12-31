@@ -41,6 +41,7 @@ export type ThemeTokens = {
   radiusControl: number
   spaceControlGap: number
   spaceSectionGap: number
+  spaceChipGap: number
 }
 
 export const layoutTokens = {
@@ -52,6 +53,7 @@ export const layoutTokens = {
   radiusControl: 9999,
   spaceControlGap: 12,
   spaceSectionGap: 16,
+  spaceChipGap: 8,
 } as const
 
 const lightIconBadge = {

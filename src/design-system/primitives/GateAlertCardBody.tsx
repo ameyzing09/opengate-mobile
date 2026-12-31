@@ -1,16 +1,16 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { GateEntry } from '@/core/api/gateSchemas'
 import { Badge } from '@/design-system/primitives/Badge'
 import { IconBadge } from '@/design-system/primitives/IconBadge'
-import { TactileButton } from '@/design-system/primitives/TactileButton'
 import {
   formatGateEntryTime,
   gateEntryFlatLabel,
   gateEntryVisual,
 } from '@/features/resident/gateAlertPresentation'
 import { useTheme } from '@/design-system/ThemeProvider'
-import { fontFamilies } from '@/design-system/tokens'
+import { fontFamilies, tabularNums } from '@/design-system/tokens'
+import { hapticLight } from '@/design-system/motion'
 
 type Props = {
   entry: GateEntry
@@ -25,13 +25,29 @@ export function GateAlertCardBody({ entry, onViewPhoto }: Props) {
   const timeLabel = formatGateEntryTime(entry.createdAt, i18n.language)
 
   return (
-    <View style={styles.body}>
+    <View
+      style={[
+        styles.body,
+        {
+          gap: tokens.spaceControlGap,
+          marginBottom: tokens.spaceSectionGap,
+        },
+      ]}
+    >
       <IconBadge icon={visual.icon} tone={visual.tone} size="md" />
-      <View style={styles.col}>
+      <View style={[styles.col, { minWidth: 0, flex: 1 }]}>
         <Text style={[styles.name, { color: tokens.textPrimary, fontFamily: fontFamilies.bold }]}>
           {entry.visitorName ?? t(`entryType.${entry.entryType}`)}
         </Text>
-        <View style={styles.pills}>
+        <View
+          style={[
+            styles.pills,
+            {
+              gap: tokens.spaceChipGap,
+              marginTop: tokens.spaceChipGap,
+            },
+          ]}
+        >
           <Badge label={t(`entryType.${entry.entryType}`)} tone={visual.urgent ? 'danger' : 'accent'} />
           {entry.deliveryPartner ? (
             <Badge label={t(`delivery.${entry.deliveryPartner}`)} tone="neutral" />
@@ -39,16 +55,46 @@ export function GateAlertCardBody({ entry, onViewPhoto }: Props) {
           {entry.vehicleNumber ? (
             <Badge label={entry.vehicleNumber} tone="neutral" />
           ) : null}
-          <Badge label={timeLabel} tone="neutral" />
+          <View
+            style={[
+              styles.timeBadge,
+              { backgroundColor: tokens.bgElevated, borderColor: tokens.borderSubtle },
+            ]}
+          >
+            <Text style={[styles.timeText, tabularNums, { color: tokens.textMuted }]}>{timeLabel}</Text>
+          </View>
           {flatLabel ? <Badge label={flatLabel} tone="neutral" /> : null}
+          {entry.hasPhoto && onViewPhoto ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={t('resident.viewPhoto')}
+              onPress={() => {
+                void hapticLight()
+                onViewPhoto()
+              }}
+              style={[
+                styles.photoPill,
+                {
+                  backgroundColor: `${tokens.accent}22`,
+                  borderColor: `${tokens.accent}33`,
+                },
+              ]}
+            >
+              <Text style={[styles.photoPillText, { color: tokens.accent, fontFamily: fontFamilies.medium }]}>
+                {t('resident.viewPhoto')}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
         {entry.note ? (
-          <Text style={[styles.note, { color: tokens.textMuted, fontFamily: fontFamilies.regular }]}>
+          <Text
+            style={[
+              styles.note,
+              { color: tokens.textMuted, fontFamily: fontFamilies.regular, marginTop: tokens.spaceChipGap },
+            ]}
+          >
             {entry.note}
           </Text>
-        ) : null}
-        {entry.hasPhoto && onViewPhoto ? (
-          <TactileButton variant="ghost" label={t('resident.viewPhoto')} onPress={onViewPhoto} />
         ) : null}
       </View>
     </View>
@@ -56,9 +102,25 @@ export function GateAlertCardBody({ entry, onViewPhoto }: Props) {
 }
 
 const styles = StyleSheet.create({
-  body: { flexDirection: 'row', gap: 12, alignItems: 'flex-start' },
-  col: { flex: 1, gap: 8 },
+  body: { flexDirection: 'row', alignItems: 'flex-start' },
+  col: { gap: 0 },
   name: { fontSize: 20, fontWeight: '700' },
-  pills: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
+  pills: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center' },
+  timeBadge: {
+    alignSelf: 'flex-start',
+    borderRadius: 9999,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  timeText: { fontFamily: fontFamilies.medium, fontSize: 12 },
+  photoPill: {
+    alignSelf: 'flex-start',
+    borderRadius: 9999,
+    borderWidth: StyleSheet.hairlineWidth,
+    paddingHorizontal: 10,
+    paddingVertical: 4,
+  },
+  photoPillText: { fontSize: 12 },
   note: { fontSize: 14 },
 })

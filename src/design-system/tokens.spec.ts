@@ -4,6 +4,7 @@ describe('design tokens', () => {
   it('exposes layout geometry on both themes', () => {
     expect(lightTheme.touchTarget).toBe(layoutTokens.touchTarget)
     expect(darkTheme.shellMax).toBe(layoutTokens.shellMax)
+    expect(lightTheme.spaceChipGap).toBe(layoutTokens.spaceChipGap)
   })
 
   it('uses mint-to-peach light and obsidian dark canvases', () => {

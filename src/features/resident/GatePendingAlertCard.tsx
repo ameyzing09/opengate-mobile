@@ -41,7 +41,7 @@ export function GatePendingAlertCard({
         accessibilityRole="summary"
       >
         <GateAlertCardBody entry={entry} onViewPhoto={onViewPhoto} />
-        <View style={styles.actions}>
+        <View style={{ gap: tokens.spaceControlGap }}>
           <SlideToSubmitButton
             label={slideLabel}
             requireSlide
@@ -50,7 +50,7 @@ export function GatePendingAlertCard({
             resetKey={slideResetKey}
             onTrigger={onApprove}
           />
-          <View style={styles.row}>
+          <View style={[styles.row, { gap: tokens.spaceControlGap }]}>
             <ConfirmTapButton
               label={t('resident.deny')}
               confirmLabel={t('resident.confirmDeny')}
@@ -71,6 +71,5 @@ export function GatePendingAlertCard({
 }
 
 const styles = StyleSheet.create({
-  actions: { marginTop: 12, gap: 12 },
-  row: { flexDirection: 'row', gap: 12, flexWrap: 'wrap' },
+  row: { flexDirection: 'row', flexWrap: 'wrap' },
 })
