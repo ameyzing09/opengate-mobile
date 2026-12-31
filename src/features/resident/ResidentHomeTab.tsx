@@ -30,11 +30,11 @@ export function ResidentHomeTab({
 }: Props) {
   const { gate } = useServices()
   const [index, setIndex] = useState(0)
-  const [slideReset, setSlideReset] = useState(0)
-  const [approveOk, setApproveOk] = useState(false)
+  const [approveOkById, setApproveOkById] = useState<Record<string, boolean>>({})
   const [photoEntry, setPhotoEntry] = useState<string | null>(null)
 
-  const current = pendingEntries[index] ?? pendingEntries[0]
+  const spotlightIndex = Math.min(index, Math.max(pendingEntries.length - 1, 0))
+  const current = pendingEntries[spotlightIndex]
   const { pendingCount, decidedCount, progress } = useMemo(
     () => gateTodayProgress(allEntries, pendingEntries),
     [allEntries, pendingEntries],
@@ -43,15 +43,14 @@ export function ResidentHomeTab({
   const runDecide = async (entry: GateEntry | undefined, status: 'APPROVED' | 'DENIED' | 'LEAVE_AT_GATE') => {
     if (!entry) return
     await decide(entry.id, status)
-    setApproveOk(status === 'APPROVED')
-    setSlideReset((key) => key + 1)
+    setApproveOkById((prev) => ({ ...prev, [entry.id]: status === 'APPROVED' }))
   }
 
   return (
     <View>
       <PendingGateSpotlight
         entries={pendingEntries}
-        index={Math.min(index, Math.max(pendingEntries.length - 1, 0))}
+        index={spotlightIndex}
         onIndexChange={setIndex}
         onApprove={() => void runDecide(current, 'APPROVED')}
         onDeny={() => void runDecide(current, 'DENIED')}
@@ -60,8 +59,7 @@ export function ResidentHomeTab({
         }
         onViewAll={onViewAll}
         onViewPhoto={current?.hasPhoto ? () => setPhotoEntry(current.id) : undefined}
-        slideResetKey={slideReset}
-        approveSucceeded={approveOk}
+        approveSucceeded={current ? (approveOkById[current.id] ?? false) : false}
         sheenToken={sheenToken}
       />
       <HomeStatusCard

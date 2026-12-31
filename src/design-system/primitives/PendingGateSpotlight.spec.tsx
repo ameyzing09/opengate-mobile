@@ -1,5 +1,5 @@
 import React from 'react'
-import { render } from '@testing-library/react-native'
+import { act, render } from '@testing-library/react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { PendingGateSpotlight } from '@/design-system/primitives/PendingGateSpotlight'
 import { GateAlertCardBody } from '@/design-system/primitives/GateAlertCardBody'
@@ -54,7 +54,20 @@ jest.mock('@/design-system/primitives/SlideToSubmitButton', () => {
   const ReactLib = require('react') as typeof import('react')
   const { Text } = require('react-native') as typeof import('react-native')
   return {
-    SlideToSubmitButton: ({ label }: { label: string }) => ReactLib.createElement(Text, null, label),
+    SlideToSubmitButton: ({
+      label,
+      succeeded = false,
+      resetKey,
+    }: {
+      label: string
+      succeeded?: boolean
+      resetKey?: string | number
+    }) =>
+      ReactLib.createElement(
+        Text,
+        { testID: `slide-reset-${resetKey}`, accessibilityState: { checked: succeeded } },
+        label,
+      ),
   }
 })
 jest.mock('@/design-system/primitives/ConfirmTapButton', () => {
@@ -140,6 +153,46 @@ describe('PendingGateSpotlight', () => {
       />,
     )
     expect(getByText('1 / 2')).toBeTruthy()
+  })
+
+  it('shows a fresh idle slider after the next pending entry shifts to index 0', async () => {
+    const entryOne = mockEntry({ id: 'entry-1' })
+    const entryTwo = mockEntry({ id: 'entry-2', visitorName: 'Next visitor' })
+    const { getByTestId, rerender } = await wrap(
+      <PendingGateSpotlight
+        entries={[entryOne, entryTwo]}
+        index={0}
+        onIndexChange={jest.fn()}
+        onApprove={jest.fn()}
+        onDeny={jest.fn()}
+        approveSucceeded
+      />,
+    )
+    expect(getByTestId('slide-reset-entry-1').props.accessibilityState?.checked).toBe(true)
+
+    await act(async () => {
+      rerender(
+        <SafeAreaProvider
+          initialMetrics={{
+            frame: { x: 0, y: 0, width: 390, height: 844 },
+            insets: { top: 0, left: 0, right: 0, bottom: 0 },
+          }}
+        >
+          <ThemeProvider>
+            <PendingGateSpotlight
+              entries={[entryTwo]}
+              index={0}
+              onIndexChange={jest.fn()}
+              onApprove={jest.fn()}
+              onDeny={jest.fn()}
+              approveSucceeded={false}
+            />
+          </ThemeProvider>
+        </SafeAreaProvider>,
+      )
+    })
+
+    expect(getByTestId('slide-reset-entry-2').props.accessibilityState?.checked).toBe(false)
   })
 
   it('shows leave at gate only for delivery entries', async () => {

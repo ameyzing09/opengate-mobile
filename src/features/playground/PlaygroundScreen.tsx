@@ -30,13 +30,11 @@ export function PlaygroundScreen() {
   const [query, setQuery] = useState('')
   const [progress, setProgress] = useState(0.62)
   const [gateSucceeded, setGateSucceeded] = useState(false)
-  const [gateSlideResetKey, setGateSlideResetKey] = useState(0)
 
   useEffect(() => {
     if (!gateSucceeded) return
     const timer = setTimeout(() => {
       setGateSucceeded(false)
-      setGateSlideResetKey((key) => key + 1)
     }, GATE_APPROVE_RESET_MS)
     return () => clearTimeout(timer)
   }, [gateSucceeded])
@@ -115,7 +113,6 @@ export function PlaygroundScreen() {
         index={0}
         onIndexChange={() => undefined}
         approveSucceeded={gateSucceeded}
-        slideResetKey={gateSlideResetKey}
         onApprove={() => setGateSucceeded(true)}
         onDeny={() => undefined}
       />

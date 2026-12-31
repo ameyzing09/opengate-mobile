@@ -191,6 +191,43 @@ describe('SlideToSubmitButton', () => {
     expect(onTrigger).toHaveBeenCalledTimes(1)
   })
 
+  it('changing resetKey from entry-1 to entry-2 clears succeeded chrome and re-enables slide', async () => {
+    const onTrigger = jest.fn()
+    const { getByTestId, queryByTestId, rerender } = await wrap(
+      <SlideToSubmitButton
+        label="Allow entry"
+        requireSlide
+        succeeded
+        resetKey="entry-1"
+        onTrigger={onTrigger}
+      />,
+    )
+    await layoutTrack(getByTestId)
+    expect(queryByTestId('animated-check')).toBeTruthy()
+
+    await act(async () => {
+      rerender(
+        <GestureHandlerRootView>
+          <ThemeProvider>
+            <SlideToSubmitButton
+              label="Allow entry"
+              requireSlide
+              succeeded={false}
+              resetKey="entry-2"
+              onTrigger={onTrigger}
+            />
+          </ThemeProvider>
+        </GestureHandlerRootView>,
+      )
+    })
+    await layoutTrack(getByTestId)
+    expect(queryByTestId('animated-check')).toBeNull()
+    onTrigger.mockClear()
+    gestureRef.panUpdate?.(TRACK_WIDTH)
+    gestureRef.panEnd?.()
+    expect(onTrigger).toHaveBeenCalledTimes(1)
+  })
+
   it('without requireSlide: tap invokes onTrigger', async () => {
     const onTrigger = jest.fn()
     const { getByTestId } = await wrap(

@@ -24,7 +24,6 @@ type Props = {
   onLeaveAtGate?: () => void
   onViewAll?: () => void
   onViewPhoto?: () => void
-  slideResetKey?: number
   approveSucceeded?: boolean
   sheenToken?: number
 }
@@ -38,7 +37,6 @@ export function PendingGateSpotlight({
   onLeaveAtGate,
   onViewAll,
   onViewPhoto,
-  slideResetKey = 0,
   approveSucceeded = false,
   sheenToken = 0,
 }: Props) {
@@ -47,9 +45,9 @@ export function PendingGateSpotlight({
   if (entries.length === 0) {
     return null
   }
-  const entry = entries[index] ?? entries[0]
-  const visual = gateEntryVisual(entry.entryType)
-  const titleKey = gateSpotlightTitleKey(entry.entryType)
+  const activeEntry = entries[index] ?? entries[0]
+  const visual = gateEntryVisual(activeEntry.entryType)
+  const titleKey = gateSpotlightTitleKey(activeEntry.entryType)
   const slideLabel = visual.urgent ? t('resident.slideToAllowChildExit') : t('resident.slideToApprove')
 
   return (
@@ -121,28 +119,30 @@ export function PendingGateSpotlight({
             ) : null}
           </View>
         </View>
-        <GateAlertCardBody entry={entry} onViewPhoto={onViewPhoto} />
-        <SlideToSubmitButton
-          label={slideLabel}
-          requireSlide
-          tone={visual.urgent ? 'danger' : 'accent'}
-          succeeded={approveSucceeded}
-          resetKey={slideResetKey}
-          onTrigger={onApprove}
-        />
-        <View style={[styles.row, { gap: tokens.spaceControlGap, marginTop: tokens.spaceControlGap }]}>
-          <ConfirmTapButton
-            label={t('resident.deny')}
-            confirmLabel={t('resident.confirmDeny')}
-            onConfirm={onDeny}
+        <GateAlertCardBody entry={activeEntry} onViewPhoto={onViewPhoto} />
+        <View key={activeEntry.id}>
+          <SlideToSubmitButton
+            label={slideLabel}
+            requireSlide
+            tone={visual.urgent ? 'danger' : 'accent'}
+            succeeded={approveSucceeded}
+            resetKey={activeEntry.id}
+            onTrigger={onApprove}
           />
-          {canShowLeaveAtGate(entry.entryType) && onLeaveAtGate ? (
+          <View style={[styles.row, { gap: tokens.spaceControlGap, marginTop: tokens.spaceControlGap }]}>
             <ConfirmTapButton
-              label={t('resident.leaveAtGate')}
-              confirmLabel={t('resident.confirmLeaveAtGate')}
-              onConfirm={onLeaveAtGate}
+              label={t('resident.deny')}
+              confirmLabel={t('resident.confirmDeny')}
+              onConfirm={onDeny}
             />
-          ) : null}
+            {canShowLeaveAtGate(activeEntry.entryType) && onLeaveAtGate ? (
+              <ConfirmTapButton
+                label={t('resident.leaveAtGate')}
+                confirmLabel={t('resident.confirmLeaveAtGate')}
+                onConfirm={onLeaveAtGate}
+              />
+            ) : null}
+          </View>
         </View>
       </SurfaceCard>
     </Animated.View>
