@@ -1,0 +1,13 @@
+---
+description: Jest/RNTL corner-case coverage requirements
+globs: ["**/*.spec.ts", "**/*.spec.tsx", "src/core/**/*.ts", "src/features/**/*.tsx"]
+alwaysApply: false
+---
+
+# Testing — corner cases
+
+- Every **service**, **parser**, **adapter**, and **interactive primitive** needs paired Jest/RNTL tests: happy path **plus** extremes below.
+- **API/network**: offline, timeout, non-JSON 502/504, null/empty/malformed `{ data, version }`, `401` refresh race (never loop `/auth/login` or `/auth/refresh`), `409`, `429`.
+- **Input/security**: tampered/truncated/unknown-version `OPENGATE:` QR strings; whitespace/unicode/oversized input; expired/reused invite or guard tokens; **Guard Privacy Wall** — assert zero phone/email/KYC in Guard payloads or SQLite.
+- **Concurrency/gesture**: rapid double-tap/double-submit; duplicate `clientIdempotencyKey` replay and partial sync-batch failure; `SlideToSubmitButton` tap-nudge vs full drag; `ConfirmTapButton` **3500ms** reset.
+- **Never** weaken assertions, skip tests, or mock through Zod/domain validation to green CI.

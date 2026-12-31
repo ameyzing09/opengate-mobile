@@ -1,0 +1,12 @@
+---
+description: Spacing, badges, ScreenShell chrome
+globs: ["src/design-system/**/*", "src/features/**/*.tsx"]
+alwaysApply: false
+---
+
+# Visual hierarchy & spacing
+
+- No raw hex or magic sizes in `src/features/**` — use `useTheme()` tokens and primitives.
+- One solid **accent** primary CTA per screen/sheet. `SegmentedControl` uses frosted recessed track, never solid accent.
+- Semantic `Badge`; pastel `IconBadge` tints from theme. Min **12** between sibling controls, **16** between sections.
+- Short chip rows wrap cleanly. `ScreenShell` inline `onBack` + Account trigger; version stamp `v{package.json}`.

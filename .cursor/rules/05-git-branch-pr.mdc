@@ -1,0 +1,11 @@
+---
+description: Feature branches and pull requests
+alwaysApply: true
+---
+
+# Git — branch & PR
+
+- **Before any work or new branch**: `git fetch origin`, fast-forward local `master`/`main` from upstream, then branch from the latest default (`feat/…`, `fix/…`, `chore/…`).
+- **Never** edit, commit, or push on `master`/`main`. **Never** `git push origin master`/`main` or force-push protected branches.
+- Work only on the feature branch: atomic commits, `git push -u origin HEAD` (feature branch only), open a PR into `master`/`main` with summary + test plan; return the PR URL.
+- Keep PRs focused. If `git branch --show-current` is default, `git checkout -b <type>/<slug>` before changing files.

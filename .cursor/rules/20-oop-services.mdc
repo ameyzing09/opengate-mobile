@@ -1,0 +1,11 @@
+---
+description: Pure OOP services in src/core
+globs: ["src/core/**/*.ts"]
+alwaysApply: false
+---
+
+# OOP services
+
+- Pure TypeScript classes + `I*` interfaces under `src/core/interfaces/`. **No** React or RN imports in `src/core/**`.
+- HTTP list GETs parse `{ data, version? }` envelopes, not bare arrays.
+- Each service has a paired **`*.spec.ts`** Jest unit test beside it.

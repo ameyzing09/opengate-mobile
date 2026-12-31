@@ -1,0 +1,71 @@
+{
+  "expo": {
+    "name": "OpenGate",
+    "slug": "opengate-mobile",
+    "version": "0.1.4",
+    "scheme": "opengate",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.opengate.mobile",
+      "infoPlist": {
+        "NSCameraUsageDescription": "OpenGate uses the camera to scan visitor passes and capture proof photos at the gate.",
+        "NSPhotoLibraryUsageDescription": "OpenGate lets you attach photos to complaints and visitor records."
+      }
+    },
+    "android": {
+      "package": "com.opengate.mobile",
+      "adaptiveIcon": {
+        "backgroundColor": "#E0F1EB",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.POST_NOTIFICATIONS"
+      ],
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-font",
+        {
+          "fonts": [
+            "./assets/fonts/PlusJakartaSans_400Regular.ttf",
+            "./assets/fonts/PlusJakartaSans_500Medium.ttf",
+            "./assets/fonts/PlusJakartaSans_600SemiBold.ttf",
+            "./assets/fonts/PlusJakartaSans_700Bold.ttf"
+          ]
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "OpenGate uses the camera to scan visitor passes and capture proof photos at the gate."
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/icon.png",
+          "color": "#1f7068"
+        }
+      ],
+      "expo-secure-store",
+      "expo-sqlite",
+      "expo-sharing"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    }
+  }
+}
