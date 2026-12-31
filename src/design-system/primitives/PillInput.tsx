@@ -1,6 +1,6 @@
 import { StyleSheet, TextInput, View } from 'react-native'
 import type { LucideIcon } from 'lucide-react-native'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 
@@ -13,6 +13,7 @@ type Props = {
   invalid?: boolean
   secureTextEntry?: boolean
   accessibilityLabel: string
+  trailing?: ReactNode
 }
 
 export function PillInput({
@@ -24,6 +25,7 @@ export function PillInput({
   invalid = false,
   secureTextEntry = false,
   accessibilityLabel,
+  trailing,
 }: Props) {
   const { tokens } = useTheme()
   const [focused, setFocused] = useState(false)
@@ -68,6 +70,7 @@ export function PillInput({
           },
         ]}
       />
+      {trailing}
     </View>
   )
 }

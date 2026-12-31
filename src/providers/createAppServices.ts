@@ -8,6 +8,9 @@ import { AuthService } from '@/core/auth/AuthService'
 import { OnboardingService } from '@/core/onboarding/OnboardingService'
 import { ExpoNativePushAdapter } from '@/core/adapters/ExpoNativePushAdapter'
 import { DevicePushService } from '@/core/notifications/DevicePushService'
+import { FlatDirectoryCacheService } from '@/core/gate/FlatDirectoryCacheService'
+import { GateService } from '@/core/gate/GateService'
+import { GateStreamService } from '@/core/gate/GateStreamService'
 
 export type AppServices = {
   sessionStore: SecureAuthSessionStore
@@ -19,6 +22,9 @@ export type AppServices = {
   auth: AuthService
   onboarding: OnboardingService
   push: DevicePushService
+  flatDirectory: FlatDirectoryCacheService
+  gate: GateService
+  gateStream: GateStreamService
 }
 
 export function createAppServices(): AppServices {
@@ -32,6 +38,17 @@ export function createAppServices(): AppServices {
   const push = new DevicePushService({ http: apiClient, nativePush })
   const auth = new AuthService(apiClient, sessionStore, mediaCache, push)
   const onboarding = new OnboardingService(apiClient, auth)
+  const flatDirectory = new FlatDirectoryCacheService(apiClient, offlineStore, networkMonitor)
+  const gate = new GateService(
+    apiClient,
+    offlineStore,
+    networkMonitor,
+    sessionStore,
+    photoCompression,
+    mediaCache,
+  )
+  const gateStream = new GateStreamService(sessionStore)
+  gate.bindOnlineFlush()
   return {
     sessionStore,
     offlineStore,
@@ -42,5 +59,8 @@ export function createAppServices(): AppServices {
     auth,
     onboarding,
     push,
+    flatDirectory,
+    gate,
+    gateStream,
   }
 }

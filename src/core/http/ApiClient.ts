@@ -51,8 +51,10 @@ export class ApiClient implements IHttpClient {
         headers.Authorization = `Bearer ${token}`
       }
     }
-    let body: string | undefined
-    if (options.body !== undefined) {
+    let body: BodyInit | undefined
+    if (options.bodyForm !== undefined) {
+      body = options.bodyForm
+    } else if (options.body !== undefined) {
       headers['Content-Type'] = 'application/json'
       body = JSON.stringify(options.body)
     }

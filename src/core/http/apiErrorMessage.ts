@@ -63,3 +63,13 @@ export function offlineApiError(): ApiRequestError {
 export function timeoutApiError(): ApiRequestError {
   return new ApiRequestError('Request timed out — try again.', null, 'TIMEOUT')
 }
+
+export function getApiErrorMessage(error: unknown): string {
+  if (error instanceof ApiRequestError) {
+    return error.message
+  }
+  if (error instanceof Error) {
+    return error.message
+  }
+  return 'Request failed — try again.'
+}

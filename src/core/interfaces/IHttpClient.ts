@@ -4,6 +4,7 @@ export interface HttpRequestOptions {
   method?: HttpMethod
   headers?: Record<string, string>
   body?: unknown
+  bodyForm?: FormData
   skipAuth?: boolean
   baseUrl?: string
   timeoutMs?: number

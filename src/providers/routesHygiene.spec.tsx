@@ -113,6 +113,23 @@ const mockServices: AppServices = {
   networkMonitor: { isOnline: jest.fn(), subscribe: jest.fn() },
   photoCompression: { compressImageForUpload: jest.fn() },
   mediaCache: { resolveAuthenticatedUri: jest.fn(), evict: jest.fn(), clearAll: jest.fn() },
+  flatDirectory: { refreshDirectory: jest.fn(), listCachedFlats: jest.fn(), listWings: jest.fn() },
+  gate: {
+    listEntries: jest.fn().mockResolvedValue([]),
+    listPendingForResident: jest.fn().mockResolvedValue([]),
+    createEntry: jest.fn(),
+    flushOfflineQueue: jest.fn(),
+    decide: jest.fn(),
+    fetchEntryPhotoUri: jest.fn(),
+    evictPhoto: jest.fn(),
+    listQueuedEntries: jest.fn().mockResolvedValue([]),
+    bindOnlineFlush: jest.fn(() => () => undefined),
+  },
+  gateStream: {
+    setHandlers: jest.fn(),
+    connect: jest.fn(),
+    disconnect: jest.fn(),
+  },
 } as unknown as AppServices
 
 jest.mock('@/providers/ServicesProvider', () => ({
@@ -175,6 +192,8 @@ describe('Expo Router boot render smoke', () => {
     ['bind-society', '../../app/bind-society'],
     ['login', '../../app/login'],
     ['activate', '../../app/activate'],
+    ['guard', '../../app/(guard)/index'],
+    ['resident', '../../app/(resident)/index'],
   ] as const)('mounts %s route', async (_name, modulePath) => {
     const Route = require(modulePath).default as React.ComponentType
     await act(async () => {

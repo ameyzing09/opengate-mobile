@@ -11,6 +11,7 @@ import { SlideToSubmitButton } from '@/design-system/primitives/SlideToSubmitBut
 import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { Badge } from '@/design-system/primitives/Badge'
 import { LoginGateGraphic } from '@/features/auth/LoginGateGraphic'
+import { LanguagePill } from '@/features/auth/LanguagePill'
 import { QrScannerSheet } from '@/features/onboarding/QrScannerSheet'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
@@ -97,6 +98,7 @@ export function LoginScreen() {
   return (
     <ScreenShell
       title={t('mobile.login.title')}
+      headerAction={<LanguagePill />}
       sheets={<QrScannerSheet open={qrOpen} onClose={() => setQrOpen(false)} onScan={onGuardQr} />}
     >
       <LoginGateGraphic />
@@ -115,26 +117,24 @@ export function LoginScreen() {
         value={identifier}
         onChangeText={setIdentifier}
       />
-      <View style={styles.secretRow}>
-        <View style={styles.secretInput}>
-          <PillInput
-            accessibilityLabel={t('auth.secret')}
-            placeholder={t('auth.secret')}
-            value={secret}
-            onChangeText={setSecret}
-            secureTextEntry={!showSecret}
-          />
-        </View>
-        <Pressable
-          accessibilityRole="button"
-          onPress={() => setShowSecret((prev) => !prev)}
-          style={{ minHeight: tokens.touchTarget, justifyContent: 'center' }}
-        >
-          <Text style={{ color: tokens.accent, fontFamily: fontFamilies.semiBold }}>
-            {showSecret ? t('mobile.login.hideSecret') : t('mobile.login.showSecret')}
-          </Text>
-        </Pressable>
-      </View>
+      <PillInput
+        accessibilityLabel={t('auth.secret')}
+        placeholder={t('auth.secret')}
+        value={secret}
+        onChangeText={setSecret}
+        secureTextEntry={!showSecret}
+        trailing={
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setShowSecret((prev) => !prev)}
+            style={{ minHeight: tokens.touchTarget, justifyContent: 'center', paddingLeft: 8 }}
+          >
+            <Text style={{ color: tokens.accent, fontFamily: fontFamilies.semiBold }}>
+              {showSecret ? t('mobile.login.hideSecret') : t('mobile.login.showSecret')}
+            </Text>
+          </Pressable>
+        }
+      />
       <SlideToSubmitButton
         label={t('auth.submit')}
         loading={loading}
@@ -158,7 +158,5 @@ export function LoginScreen() {
 const styles = StyleSheet.create({
   banner: { fontSize: 13, lineHeight: 18 },
   error: { fontSize: 13 },
-  secretRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  secretInput: { flex: 1 },
   secondary: { gap: 4, marginTop: 8 },
 })
