@@ -3,9 +3,13 @@ import { View } from 'react-native'
 import type { GateEntry } from '@/core/api/gateSchemas'
 import { PendingGateSpotlight } from '@/design-system/primitives/PendingGateSpotlight'
 import { HomeStatusCard } from '@/features/resident/HomeStatusCard'
+import { DailyHelpTodayCard } from '@/features/resident/DailyHelpTodayCard'
+import { MyFlatVehiclesSheet } from '@/features/resident/MyFlatVehiclesSheet'
+import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { VisitorPhotoSheet } from '@/features/resident/VisitorPhotoSheet'
 import { gateTodayProgress } from '@/features/resident/gateEntryTodayStats'
 import { useServices } from '@/providers/ServicesProvider'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   pendingEntries: GateEntry[]
@@ -28,8 +32,10 @@ export function ResidentHomeTab({
   decide,
   sheenToken,
 }: Props) {
+  const { t } = useTranslation()
   const { gate } = useServices()
   const [index, setIndex] = useState(0)
+  const [vehiclesOpen, setVehiclesOpen] = useState(false)
   const [approveOkById, setApproveOkById] = useState<Record<string, boolean>>({})
   const [photoEntry, setPhotoEntry] = useState<string | null>(null)
 
@@ -72,6 +78,9 @@ export function ResidentHomeTab({
         onCommunity={onCommunity}
         onAccountTheme={onAccountTheme}
       />
+      <DailyHelpTodayCard />
+      <TactileButton variant="ghost" label={t('vehicles.myFlatCta')} onPress={() => setVehiclesOpen(true)} />
+      <MyFlatVehiclesSheet open={vehiclesOpen} onClose={() => setVehiclesOpen(false)} />
       <VisitorPhotoSheet
         open={Boolean(photoEntry)}
         entryId={photoEntry}

@@ -9,6 +9,7 @@ import { ScreenShell } from '@/design-system/primitives/ScreenShell'
 import { FloatingTabBar } from '@/design-system/primitives/FloatingTabBar'
 import { SurfaceCard } from '@/design-system/primitives/SurfaceCard'
 import { ResidentHomeTab } from '@/features/resident/ResidentHomeTab'
+import { ResidentPassesTab } from '@/features/resident/passes/ResidentPassesTab'
 import { ResidentGateAlertsTab } from '@/features/resident/ResidentGateAlertsTab'
 import { GateForegroundArrivalBanner } from '@/features/resident/GateForegroundArrivalBanner'
 import { useResidentGateFeed } from '@/features/resident/useResidentGateFeed'
@@ -25,6 +26,7 @@ export function ResidentConsoleScreen() {
   const [accountOpen, setAccountOpen] = useState(false)
   const [bannerEntry, setBannerEntry] = useState<GateEntry | null>(null)
   const [sheenToken, setSheenToken] = useState(0)
+  const [passesCreateOpen, setPassesCreateOpen] = useState(false)
 
   const onNewPendingEntry = useCallback((entry: GateEntry) => {
     setSheenToken((token) => token + 1)
@@ -99,7 +101,14 @@ export function ResidentConsoleScreen() {
             decide={decide}
           />
         ) : null}
-        {tab === 'passes' || tab === 'community' ? (
+        {tab === 'passes' ? (
+          <ResidentPassesTab
+            active={tab === 'passes'}
+            createOpen={passesCreateOpen}
+            onCreateOpenChange={setPassesCreateOpen}
+          />
+        ) : null}
+        {tab === 'community' ? (
           <SurfaceCard>
             <Text style={{ fontFamily: fontFamilies.regular, color: tokens.textMuted }}>
               {t('mobile.resident.sliceStub')}

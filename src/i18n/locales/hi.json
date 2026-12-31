@@ -928,16 +928,25 @@
     },
     "guard": {
       "retries": "पुनः प्रयास: {{count}}",
-      "toolsSlice2": "स्लाइस 2 में अतिथि OTP, डेली हेल्प और वाहन टूल जोड़े जाएंगे।"
+      "toolsSlice2": "स्लाइस 2 में अतिथि OTP, डेली हेल्प और वाहन टूल जोड़े जाएंगे।",
+      "scanQr": "QR स्कैन करें",
+      "segmentOtp": "अतिथि OTP",
+      "segmentDailyHelp": "दैनिक सहायता",
+      "segmentVehicles": "वाहन"
     },
-    "resident": {
-      "recentToday": "आज की हाल की प्रविष्टियाँ",
-      "communityTab": "समुदाय",
-      "sliceStub": "अगले स्लाइस में आएगा।"
+    "passes": {
+      "validityH": {
+        "4": "4 घंटे",
+        "12": "12 घंटे",
+        "24": "24 घंटे",
+        "48": "48 घंटे"
+      },
+      "shareBody": "OpenGate अतिथि पास — {{guest}}\n{{society}} · फ्लैट {{flat}}\nOTP: {{otp}}\nमान्य: {{window}}"
     },
-    "guard": {
-      "retries": "पुनः प्रयास: {{count}}",
-      "toolsSlice2": "स्लाइस 2 में अतिथि OTP, डेली हेल्प और वाहन टूल जोड़े जाएंगे।"
+    "vehicles": {
+      "duplicatePlate": "यह प्लेट आपके फ्लैट के लिए पहले से पंजीकृत है।",
+      "makeModel": "मेक और मॉडल",
+      "makeModelOptional": "मेक और मॉडल (वैकल्पिक)"
     },
     "resident": {
       "recentToday": "आज की हाल की प्रविष्टियाँ",

@@ -928,7 +928,25 @@
     },
     "guard": {
       "retries": "Retries: {{count}}",
-      "toolsSlice2": "Slice 2 adds Guest OTP, Daily Help, and Vehicle tools here."
+      "toolsSlice2": "Slice 2 adds Guest OTP, Daily Help, and Vehicle tools here.",
+      "scanQr": "Scan QR",
+      "segmentOtp": "Guest OTP",
+      "segmentDailyHelp": "Daily help",
+      "segmentVehicles": "Vehicles"
+    },
+    "passes": {
+      "validityH": {
+        "4": "4 hours",
+        "12": "12 hours",
+        "24": "24 hours",
+        "48": "48 hours"
+      },
+      "shareBody": "OpenGate guest pass for {{guest}}\n{{society}} · Flat {{flat}}\nOTP: {{otp}}\nValid: {{window}}"
+    },
+    "vehicles": {
+      "duplicatePlate": "This plate is already registered for your flat.",
+      "makeModel": "Make & model",
+      "makeModelOptional": "Make & model (optional)"
     },
     "resident": {
       "recentToday": "Recent entries today",

@@ -928,7 +928,25 @@
     },
     "guard": {
       "retries": "पुन्हा प्रयत्न: {{count}}",
-      "toolsSlice2": "स्लाइस 2 मध्ये अतिथी OTP, डेली हेल्प आणि वाहन साधने येतील."
+      "toolsSlice2": "स्लाइस 2 मध्ये अतिथी OTP, डेली हेल्प आणि वाहन साधने येतील.",
+      "scanQr": "QR स्कॅन करा",
+      "segmentOtp": "अतिथी OTP",
+      "segmentDailyHelp": "दैनिक मदत",
+      "segmentVehicles": "वाहने"
+    },
+    "passes": {
+      "validityH": {
+        "4": "४ तास",
+        "12": "१२ तास",
+        "24": "२४ तास",
+        "48": "४८ तास"
+      },
+      "shareBody": "OpenGate अतिथी पास — {{guest}}\n{{society}} · फ्लॅट {{flat}}\nOTP: {{otp}}\nवैध: {{window}}"
+    },
+    "vehicles": {
+      "duplicatePlate": "हा नंबर प्लेट आधीच तुमच्या फ्लॅटसाठी नोंदवला आहे.",
+      "makeModel": "मेक आणि मॉडेल",
+      "makeModelOptional": "मेक आणि मॉडेल (ऐच्छिक)"
     },
     "resident": {
       "recentToday": "आजच्या अलीकडील नोंदी",

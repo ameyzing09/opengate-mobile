@@ -130,6 +130,9 @@ const mockServices: AppServices = {
     connect: jest.fn(),
     disconnect: jest.fn(),
   },
+  guestPasses: { list: jest.fn(), create: jest.fn(), revoke: jest.fn(), verify: jest.fn() },
+  dailyHelp: { list: jest.fn(), checkInOut: jest.fn(), listMyFlatLogs: jest.fn() },
+  vehicles: { search: jest.fn(), listMyFlat: jest.fn(), create: jest.fn(), remove: jest.fn() },
 } as unknown as AppServices
 
 jest.mock('@/providers/ServicesProvider', () => ({

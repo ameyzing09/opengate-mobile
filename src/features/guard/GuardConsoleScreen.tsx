@@ -21,6 +21,7 @@ export function GuardConsoleScreen() {
   const [accountOpen, setAccountOpen] = useState(false)
   const [queuedCount, setQueuedCount] = useState(0)
   const [offline, setOffline] = useState(false)
+  const [feedRefreshNonce, setFeedRefreshNonce] = useState(0)
 
   const refreshQueueCount = useCallback(() => {
     void offlineStore.countPending().then(setQueuedCount)
@@ -71,9 +72,11 @@ export function GuardConsoleScreen() {
     >
       <OfflineBanner offline={offline} />
       <View>
-        {tab === 'feed' ? <GuardFeedTab active={tab === 'feed'} /> : null}
+        {tab === 'feed' ? <GuardFeedTab active={tab === 'feed'} refreshNonce={feedRefreshNonce} /> : null}
         {tab === 'queue' ? <GuardOfflineQueueTab active={tab === 'queue'} /> : null}
-        {tab === 'tools' ? <GuardToolsTab /> : null}
+        {tab === 'tools' ? (
+          <GuardToolsTab onPassVerified={() => setFeedRefreshNonce((n) => n + 1)} />
+        ) : null}
       </View>
     </ScreenShell>
   )

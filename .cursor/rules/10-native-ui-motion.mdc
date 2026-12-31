@@ -12,3 +12,4 @@ alwaysApply: false
 - Use `expo-haptics` on meaningful taps; `@gorhom/bottom-sheet` with pinned header, scroll body, safe-area footer, keyboard avoidance.
 - Respect `SafeAreaView` and `dockClearance` above tab bars and FABs.
 - Every floating toast/banner overlay MUST offset vertically with `useSafeAreaInsets().top` plus token spacing (never hardcoded `top` pixel constants).
+- Always key stateful or animated item views and action controls by stable entity `id` (`key={item.id}`, never array index); scope per-item loading/success state by `itemId` so shifting lists never leak state onto the next row.
