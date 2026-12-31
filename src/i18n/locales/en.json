@@ -445,6 +445,16 @@
     "confirmLeaveAtGate": "Tap again to leave",
     "actionNeededAtGate": "Action needed at gate",
     "childSecurityAlert": "Child security alert",
+    "deliveryAtGate": "Delivery at gate",
+    "visitorAtGate": "Visitor at gate",
+    "pendingRequests": "Pending requests",
+    "recentActivity": "Recent activity",
+    "quickActions": {
+      "gateAlerts": "Gate alerts",
+      "guestPasses": "Guest passes",
+      "community": "Community",
+      "accountTheme": "Account & theme"
+    },
     "viewAllAlerts": "View all",
     "slideToAllowChildExit": "Slide to allow exit",
     "spotlightPrev": "Previous alert",

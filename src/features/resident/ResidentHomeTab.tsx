@@ -1,56 +1,78 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { View } from 'react-native'
 import type { GateEntry } from '@/core/api/gateSchemas'
 import { PendingGateSpotlight } from '@/design-system/primitives/PendingGateSpotlight'
 import { HomeStatusCard } from '@/features/resident/HomeStatusCard'
 import { VisitorPhotoSheet } from '@/features/resident/VisitorPhotoSheet'
-import { useResidentGateFeed } from '@/features/resident/useResidentGateFeed'
+import { gateTodayProgress } from '@/features/resident/gateEntryTodayStats'
 import { useServices } from '@/providers/ServicesProvider'
 
 type Props = {
-  active: boolean
+  pendingEntries: GateEntry[]
+  allEntries: GateEntry[]
   onViewAll: () => void
+  onGuestPasses: () => void
+  onCommunity: () => void
+  onAccountTheme: () => void
+  decide: (entryId: string, status: 'APPROVED' | 'DENIED' | 'LEAVE_AT_GATE') => Promise<GateEntry>
+  sheenToken: number
 }
 
-export function ResidentHomeTab({ active, onViewAll }: Props) {
+export function ResidentHomeTab({
+  pendingEntries,
+  allEntries,
+  onViewAll,
+  onGuestPasses,
+  onCommunity,
+  onAccountTheme,
+  decide,
+  sheenToken,
+}: Props) {
   const { gate } = useServices()
-  const { pending, entries, refresh } = useResidentGateFeed(active)
   const [index, setIndex] = useState(0)
   const [slideReset, setSlideReset] = useState(0)
   const [approveOk, setApproveOk] = useState(false)
   const [photoEntry, setPhotoEntry] = useState<string | null>(null)
 
-  const current = pending[index] ?? pending[0]
-  const recentToday = entries.filter((e) => e.status !== 'PENDING').length
+  const current = pendingEntries[index] ?? pendingEntries[0]
+  const { pendingCount, decidedCount, progress } = useMemo(
+    () => gateTodayProgress(allEntries, pendingEntries),
+    [allEntries, pendingEntries],
+  )
 
-  const decide = async (entry: GateEntry | undefined, status: 'APPROVED' | 'DENIED' | 'LEAVE_AT_GATE') => {
+  const runDecide = async (entry: GateEntry | undefined, status: 'APPROVED' | 'DENIED' | 'LEAVE_AT_GATE') => {
     if (!entry) return
-    await gate.decide(entry.id, status)
+    await decide(entry.id, status)
     setApproveOk(status === 'APPROVED')
-    setSlideReset((k) => k + 1)
-    await refresh()
+    setSlideReset((key) => key + 1)
   }
 
   return (
     <View>
       <PendingGateSpotlight
-        entries={pending}
-        index={Math.min(index, Math.max(pending.length - 1, 0))}
+        entries={pendingEntries}
+        index={Math.min(index, Math.max(pendingEntries.length - 1, 0))}
         onIndexChange={setIndex}
-        onApprove={() => void decide(current, 'APPROVED')}
-        onDeny={() => void decide(current, 'DENIED')}
+        onApprove={() => void runDecide(current, 'APPROVED')}
+        onDeny={() => void runDecide(current, 'DENIED')}
         onLeaveAtGate={
-          current?.entryType === 'DELIVERY' ? () => void decide(current, 'LEAVE_AT_GATE') : undefined
+          current?.entryType === 'DELIVERY' ? () => void runDecide(current, 'LEAVE_AT_GATE') : undefined
         }
         onViewAll={onViewAll}
         onViewPhoto={current?.hasPhoto ? () => setPhotoEntry(current.id) : undefined}
         slideResetKey={slideReset}
         approveSucceeded={approveOk}
+        sheenToken={sheenToken}
       />
       <HomeStatusCard
-        pendingCount={pending.length}
-        recentCount={recentToday}
+        pendingCount={pendingCount}
+        handledTodayCount={decidedCount}
+        ringProgress={progress}
         onPendingPress={onViewAll}
+        onGateAlerts={onViewAll}
+        onGuestPasses={onGuestPasses}
+        onCommunity={onCommunity}
+        onAccountTheme={onAccountTheme}
       />
       <VisitorPhotoSheet
         open={Boolean(photoEntry)}

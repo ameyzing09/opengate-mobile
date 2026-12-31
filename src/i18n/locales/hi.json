@@ -445,6 +445,16 @@
     "confirmLeaveAtGate": "रखने के लिए फिर टैप करें",
     "actionNeededAtGate": "गेट पर कार्रवाई ज़रूरी",
     "childSecurityAlert": "बच्चे की सुरक्षा अलर्ट",
+    "deliveryAtGate": "गेट पर डिलीवरी",
+    "visitorAtGate": "गेट पर आगंतुक",
+    "pendingRequests": "लंबित अनुरोध",
+    "recentActivity": "हाल की गतिविधि",
+    "quickActions": {
+      "gateAlerts": "गेट अलर्ट",
+      "guestPasses": "अतिथि पास",
+      "community": "समुदाय",
+      "accountTheme": "खाता और थीम"
+    },
     "viewAllAlerts": "सभी देखें",
     "slideToAllowChildExit": "बाहर जाने के लिए स्लाइड करें",
     "spotlightPrev": "पिछला अलर्ट",

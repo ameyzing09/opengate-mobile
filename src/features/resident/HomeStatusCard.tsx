@@ -1,28 +1,42 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { Bell, Shield } from 'lucide-react-native'
 import { ProgressRing } from '@/design-system/primitives/ProgressRing'
-import { IconBadge } from '@/design-system/primitives/IconBadge'
 import { SurfaceCard } from '@/design-system/primitives/SurfaceCard'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies, tabularNums } from '@/design-system/tokens'
+import { HomeQuickActionsBento } from '@/features/resident/HomeQuickActionsBento'
+import type { ReactNode } from 'react'
 
 type Props = {
   pendingCount: number
-  recentCount: number
+  handledTodayCount: number
+  ringProgress: number
   onPendingPress?: () => void
+  onGateAlerts: () => void
+  onGuestPasses: () => void
+  onCommunity: () => void
+  onAccountTheme: () => void
+  quickActions?: ReactNode
 }
 
-export function HomeStatusCard({ pendingCount, recentCount, onPendingPress }: Props) {
+export function HomeStatusCard({
+  pendingCount,
+  handledTodayCount,
+  ringProgress,
+  onPendingPress,
+  onGateAlerts,
+  onGuestPasses,
+  onCommunity,
+  onAccountTheme,
+  quickActions,
+}: Props) {
   const { t } = useTranslation()
   const { tokens } = useTheme()
-  const total = Math.max(pendingCount + recentCount, 1)
-  const handled = recentCount / total
 
   return (
     <SurfaceCard>
       <View style={styles.row}>
-        <ProgressRing progress={handled} />
+        <ProgressRing progress={ringProgress} />
         <View style={styles.col}>
           <Text style={{ color: tokens.textMuted, fontFamily: fontFamilies.medium }}>
             {t('home.statusRing')}
@@ -35,18 +49,20 @@ export function HomeStatusCard({ pendingCount, recentCount, onPendingPress }: Pr
           </Pressable>
           <View style={styles.kpi}>
             <Text style={[styles.kpiValue, tabularNums, { fontFamily: fontFamilies.semiBold }]}>
-              {recentCount}
+              {handledTodayCount}
             </Text>
             <Text style={{ color: tokens.textMuted }}>{t('mobile.resident.recentToday')}</Text>
           </View>
         </View>
       </View>
-      <View style={styles.grid}>
-        <IconBadge icon={Shield} tone="teal" />
-        <IconBadge icon={Bell} tone="peach" />
-        <IconBadge icon={Shield} tone="sky" />
-        <IconBadge icon={Bell} tone="amber" />
-      </View>
+      {quickActions ?? (
+        <HomeQuickActionsBento
+          onGateAlerts={onGateAlerts}
+          onGuestPasses={onGuestPasses}
+          onCommunity={onCommunity}
+          onAccountTheme={onAccountTheme}
+        />
+      )}
     </SurfaceCard>
   )
 }
@@ -56,5 +72,4 @@ const styles = StyleSheet.create({
   col: { flex: 1, gap: 8 },
   kpi: { gap: 2 },
   kpiValue: { fontSize: 20 },
-  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12, marginTop: 16 },
 })
