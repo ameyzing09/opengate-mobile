@@ -12,4 +12,5 @@ alwaysApply: true
 - **Guard privacy wall**: never cache, request, render, or log resident phones, emails, KYC, OTPs, or passwords; no silent `catch {}`.
 - **Logging**: zero `console.log` of tokens, PII, or credentials.
 - **Stack hygiene**: no external CDNs, telemetry, analytics, or ad SDKs; bundle Plus Jakarta Sans locally.
+- **Expo Router `app/`**: only screen/layout route files with `export default` React components — never providers, services, hooks, specs, or helpers (use `src/providers/`, `src/core/`, `src/features/`). Do not create `src/app/` (Expo treats it as the router root).
 - **Finish line**: run `pnpm typecheck && pnpm lint && pnpm test` before completing any task.

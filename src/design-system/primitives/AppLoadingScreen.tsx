@@ -12,7 +12,9 @@ import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 import { Skeleton } from '@/design-system/primitives/Skeleton'
 
-export function AppLoadingScreen() {
+type Props = { label?: string }
+
+export function AppLoadingScreen({ label }: Props) {
   const { tokens } = useTheme()
   const breath = useSharedValue(0)
 
@@ -48,6 +50,11 @@ export function AppLoadingScreen() {
         <Skeleton height={10} width="40%" />
         <Skeleton height={10} width="28%" />
       </View>
+      {label ? (
+        <Text style={[styles.caption, { color: tokens.textMuted, fontFamily: fontFamilies.medium }]}>
+          {label}
+        </Text>
+      ) : null}
       <Text accessibilityRole="text" style={styles.srOnly}>
         Loading
       </Text>
@@ -67,5 +74,6 @@ const styles = StyleSheet.create({
   },
   logo: { fontSize: 28 },
   bars: { width: 200, gap: 10, alignItems: 'center' },
+  caption: { fontSize: 14 },
   srOnly: { position: 'absolute', width: 1, height: 1, opacity: 0 },
 })

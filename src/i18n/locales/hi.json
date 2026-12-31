@@ -855,6 +855,77 @@
       "searchPlaceholder": "फ्लैट या आगंतुक",
       "sheetDone": "हो गया",
       "openAccount": "खाता शीट खोलें"
+    },
+    "bind": {
+      "title": "अपनी सोसाइटी जोड़ें",
+      "subtitle": "समिति का सोसाइटी QR स्कैन करें या गार्ड के LAN सर्वर URL दर्ज करें।",
+      "scanCta": "सोसाइटी QR स्कैन करें",
+      "serverLabel": "सर्वर URL",
+      "serverPlaceholder": "https://your-society.example.com",
+      "verifyCta": "जांचें और आगे बढ़ें",
+      "devPlayground": "डिज़ाइन प्लेग्राउंड",
+      "invalidQr": "यह QR मान्य OpenGate ऑनबोर्डिंग कोड नहीं है।",
+      "societyNotReady": "यह सोसाइटी अभी मोबाइल ऐप के लिए तैयार नहीं है।",
+      "verifyFailed": "सर्वर तक नहीं पहुँच सके। URL जाँचें और फिर कोशिश करें।"
+    },
+    "login": {
+      "title": "साइन इन",
+      "switchSociety": "सोसाइटी बदलें",
+      "activateFlat": "फ्लैट सक्रिय करें",
+      "guardQr": "गार्ड सेटअप QR",
+      "guardBanner": "गार्ड प्रोफ़ाइल {{name}} तैयार है। सुझाया गया ID और गेट PIN उपयोग करें।",
+      "showSecret": "दिखाएँ",
+      "hideSecret": "छिपाएँ"
+    },
+    "activate": {
+      "title": "अपना घर सक्रिय करें",
+      "segmentInvite": "निमंत्रण / परिवार",
+      "segmentRequest": "अनुमोदन अनुरोध",
+      "modeInvite": "फ्लैट निमंत्रण",
+      "modeFamily": "परिवार कोड",
+      "scanQr": "सक्रियता QR स्कैन करें",
+      "wing": "विंग",
+      "flat": "फ्लैट नंबर",
+      "code": "निमंत्रण या परिवार कोड",
+      "displayName": "प्रदर्शन नाम",
+      "phone": "मोबाइल नंबर",
+      "email": "ईमेल",
+      "password": "पासवर्ड",
+      "submitInvite": "सक्रिय करें और साइन इन करें",
+      "submitRequest": "अनुमोदन के लिए भेजें",
+      "pendingTitle": "अनुरोध भेजा गया",
+      "pendingBody": "आपकी समिति यह पंजीकरण जाँचेगी। ऐप बंद करके बाद में देखें।",
+      "selfRegDisabled": "इस सोसाइटी के लिए स्व-पंजीकरण बंद है।",
+      "pickWing": "विंग चुनें",
+      "pickFlat": "फ्लैट चुनें"
+    },
+    "qr": {
+      "title": "QR स्कैन करें",
+      "permissionTitle": "कैमरा अनुमति चाहिए",
+      "permissionBody": "OpenGate QR स्कैन करने के लिए कैमरा अनुमति दें।",
+      "grant": "कैमरा अनुमति दें",
+      "hint": "QR को फ्रेम में संरेखित करें"
+    },
+    "boot": {
+      "checking": "आपका सत्र जाँच रहे हैं…"
+    },
+    "office": {
+      "title": "ऑफिस पोर्टल आवश्यक",
+      "body": "समिति और कोषाध्यक्ष टूल OpenGate Office Web Portal पर हैं। गार्ड या निवासी खाते के लिए साइन आउट करें।",
+      "signOut": "साइन आउट"
+    },
+    "home": {
+      "residentTitle": "होम",
+      "guardTitle": "गेट",
+      "society": "सोसाइटी",
+      "pushEnabled": "पुश अलर्ट चालू",
+      "pushDenied": "पुश बंद",
+      "pushUnavailable": "पुश उपलब्ध नहीं",
+      "sliceHint": "स्लाइस 1B में गेट टूल जुड़ेंगे।"
+    },
+    "errors": {
+      "generic": "कुछ गलत हुआ। फिर कोशिश करें।",
+      "contactRequired": "मोबाइल नंबर या ईमेल दर्ज करें।"
     }
   }
 }

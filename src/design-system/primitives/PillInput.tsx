@@ -11,6 +11,7 @@ type Props = {
   icon?: LucideIcon
   multiline?: boolean
   invalid?: boolean
+  secureTextEntry?: boolean
   accessibilityLabel: string
 }
 
@@ -21,6 +22,7 @@ export function PillInput({
   icon: Icon,
   multiline = false,
   invalid = false,
+  secureTextEntry = false,
   accessibilityLabel,
 }: Props) {
   const { tokens } = useTheme()
@@ -57,6 +59,7 @@ export function PillInput({
         onChangeText={onChangeText}
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
+        secureTextEntry={secureTextEntry}
         style={[
           styles.input,
           {
