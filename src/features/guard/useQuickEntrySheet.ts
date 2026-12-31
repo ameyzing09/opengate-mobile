@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import type { FlatDirectoryItem } from '@/core/api/gateSchemas'
 import type { GateEntry } from '@/core/api/gateSchemas'
+import { getApiErrorMessage } from '@/core/http/apiErrorMessage'
 import { useServices } from '@/providers/ServicesProvider'
 
 export type QuickEntryType = GateEntry['entryType']
@@ -53,8 +54,8 @@ export function useQuickEntrySheet(open: boolean, onLogged: (entry: GateEntry) =
       setVehicle('')
       setPhotoUri(undefined)
       setFlat(null)
-    } catch {
-      setError('generic')
+    } catch (err) {
+      setError(getApiErrorMessage(err))
     } finally {
       setLoading(false)
     }

@@ -1,8 +1,9 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { QuickEntryType } from '@/features/guard/useQuickEntrySheet'
-import { PillInput } from '@/design-system/primitives/PillInput'
+import { BottomSheetPillInput } from '@/design-system/primitives/BottomSheetPillInput'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
+import { PhotoPreviewRow } from '@/features/guard/PhotoPreviewRow'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 
@@ -49,7 +50,7 @@ export function QuickEntryTypePanel({
           {t('gate.childExitHelper')}
         </Text>
       ) : null}
-      <PillInput
+      <BottomSheetPillInput
         accessibilityLabel={nameLabel}
         placeholder={nameLabel}
         value={visitorName}
@@ -61,28 +62,28 @@ export function QuickEntryTypePanel({
             <TactileButton
               key={item}
               variant={partner === item ? 'primary' : 'ghost'}
-              label={t(`deliveryPartner.${item}`)}
+              label={t(`delivery.${item}`)}
               onPress={() => onPartner(item)}
             />
           ))}
         </View>
       ) : null}
-      <PillInput
+      <BottomSheetPillInput
         accessibilityLabel={t('gate.vehicle')}
         placeholder={t('gate.vehicle')}
         value={vehicle}
         onChangeText={onVehicle}
       />
       {entryType === 'VISITOR' || entryType === 'DELIVERY' ? (
-        <View style={styles.photoRow}>
-          <TactileButton
-            label={photoUri ? t('gate.retakePhoto') : t('gate.takePhoto')}
-            onPress={onCapturePhoto}
+        photoUri ? (
+          <PhotoPreviewRow
+            photoUri={photoUri}
+            onCapturePhoto={onCapturePhoto}
+            onRemovePhoto={onRemovePhoto}
           />
-          {photoUri ? (
-            <TactileButton variant="ghost" label={t('gate.removePhoto')} onPress={onRemovePhoto} />
-          ) : null}
-        </View>
+        ) : (
+          <TactileButton label={t('gate.takePhoto')} onPress={onCapturePhoto} />
+        )
       ) : null}
     </View>
   )
@@ -91,5 +92,4 @@ export function QuickEntryTypePanel({
 const styles = StyleSheet.create({
   wrap: { gap: 12 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  photoRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
 })

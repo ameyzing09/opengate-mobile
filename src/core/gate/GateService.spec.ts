@@ -1,3 +1,7 @@
+jest.mock('expo-crypto', () => ({
+  randomUUID: () => 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
+}))
+
 import { GateService } from '@/core/gate/GateService'
 import type { IAuthenticatedMediaCache } from '@/core/interfaces/IAuthenticatedMediaCache'
 import type { IAuthSessionStore } from '@/core/interfaces/IAuthSessionStore'
@@ -118,6 +122,58 @@ describe('GateService', () => {
     })
     await service.refreshDirectory()
     expect(JSON.stringify(rows)).not.toMatch(/phone|email|kyc/i)
+  })
+
+  it('posts OpenAPI-aligned body without flatNumber or wing', async () => {
+    const http: IHttpClient = {
+      request: jest.fn(async (path: string, init?: { method?: string; body?: unknown }) => {
+        if (path.endsWith('/entries') && init?.method === 'POST') return entry()
+        return { data: [], version: '1' }
+      }),
+    }
+    const gate = buildGate(http, { online: true })
+    await gate.createEntry({
+      flatId: 'f1',
+      flatNumber: '304',
+      wing: 'B',
+      entryType: 'VISITOR',
+      vehicleNumber: '  ',
+      visitorName: 'Ada',
+    })
+    const postCall = (http.request as jest.Mock).mock.calls.find(
+      (c: [string, { method?: string }]) => c[0] === '/api/v1/gate/entries' && c[1]?.method === 'POST',
+    )
+    expect(postCall?.[1]?.body).toEqual({
+      clientIdempotencyKey: expect.any(String),
+      flatId: 'f1',
+      entryType: 'VISITOR',
+      visitorName: 'Ada',
+      isOfflineCaptured: false,
+      clientCapturedAt: expect.any(String),
+    })
+  })
+
+  it('does not enqueue HTTP 400 validation errors when online', async () => {
+    const http: IHttpClient = {
+      request: jest.fn().mockRejectedValue(new ApiRequestError('Validation failed', 400)),
+    }
+    const queue = createQueue()
+    const gate = buildGate(http, { online: true, queue })
+    await expect(
+      gate.createEntry({ flatId: 'f1', flatNumber: '101', entryType: 'VISITOR' }),
+    ).rejects.toThrow('Validation failed')
+    expect(queue.enqueue).not.toHaveBeenCalled()
+  })
+
+  it('enqueues on offline transport errors when online', async () => {
+    const http: IHttpClient = {
+      request: jest.fn().mockRejectedValue(new ApiRequestError('You appear offline.', null, 'OFFLINE')),
+    }
+    const queue = createQueue()
+    const gate = buildGate(http, { online: true, queue })
+    const created = await gate.createEntry({ flatId: 'f1', flatNumber: '101', entryType: 'VISITOR' })
+    expect(created.status).toBe('QUEUED_OFFLINE')
+    expect(queue.enqueue).toHaveBeenCalled()
   })
 
   it('propagates 409 and 502 errors from decide', async () => {

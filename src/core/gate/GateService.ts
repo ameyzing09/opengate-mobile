@@ -16,6 +16,11 @@ import type { IOfflineQueueStore } from '@/core/interfaces/IOfflineQueueStore'
 import type { IPhotoCompressionService } from '@/core/interfaces/IPhotoCompressionService'
 import { joinUrl } from '@/core/http/urlUtils'
 import { getApiErrorMessage } from '@/core/http/apiErrorMessage'
+import { shouldQueueGateEntryOnFailure } from '@/core/gate/shouldQueueGateEntryOnFailure'
+import {
+  toCreateGateEntryDto,
+  type GateEntryQueuePayload,
+} from '@/core/gate/toCreateGateEntryDto'
 
 export type CreateGateEntryInput = {
   flatId: string
@@ -28,12 +33,7 @@ export type CreateGateEntryInput = {
   note?: string
 }
 
-type CreateGateEntryPayload = CreateGateEntryInput & {
-  clientIdempotencyKey: string
-  isOfflineCaptured: boolean
-  clientCapturedAt: string
-  photoObjectKey?: string
-}
+type CreateGateEntryPayload = GateEntryQueuePayload
 
 export class GateService {
   private flushBound = false
@@ -100,11 +100,14 @@ export class GateService {
     try {
       const raw = await this.http.request<unknown>('/api/v1/gate/entries', {
         method: 'POST',
-        body: payload,
+        body: toCreateGateEntryDto(payload),
       })
       return gateEntrySchema.parse(raw)
-    } catch {
-      return this.persistQueued({ ...payload, isOfflineCaptured: true })
+    } catch (error) {
+      if (shouldQueueGateEntryOnFailure(error)) {
+        return this.persistQueued({ ...payload, isOfflineCaptured: true })
+      }
+      throw error
     }
   }
 
@@ -113,7 +116,9 @@ export class GateService {
     if (rows.length === 0) {
       return
     }
-    const entries = rows.map((row) => JSON.parse(row.payloadJson) as CreateGateEntryPayload)
+    const entries = rows.map((row) =>
+      toCreateGateEntryDto(JSON.parse(row.payloadJson) as CreateGateEntryPayload),
+    )
     try {
       const raw = await this.http.request<unknown>('/api/v1/gate/entries/sync-batch', {
         method: 'POST',

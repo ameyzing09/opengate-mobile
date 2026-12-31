@@ -101,6 +101,8 @@
     "queueItem": "कतार में अनुरोध",
     "flush": "अभी सिंक करें",
     "syncFailed": "कुछ कतारबद्ध प्रवेश सिंक नहीं हो सके। फिर कोशिश करें।",
+    "discardQueued": "हटाएं",
+    "flipCamera": "कैमरा पलटें",
     "takePhoto": "फ़ोटो लें",
     "retakePhoto": "दोबारा लें",
     "removePhoto": "फ़ोटो हटाएँ",
