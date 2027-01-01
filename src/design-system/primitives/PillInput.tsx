@@ -40,6 +40,7 @@ export function PillInput({
         {
           minHeight: tokens.touchTarget,
           borderRadius: radius,
+          paddingVertical: multiline ? 8 : 0,
           backgroundColor: tokens.bgInput,
           borderColor: invalid
             ? tokens.danger
@@ -71,6 +72,8 @@ export function PillInput({
             color: tokens.textPrimary,
             fontFamily: fontFamilies.regular,
             letterSpacing: secureTextEntry ? undefined : 0,
+            minHeight: multiline ? undefined : tokens.touchTarget,
+            paddingVertical: multiline ? 4 : 0,
           },
         ]}
       />
@@ -85,12 +88,10 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 1.5,
     paddingHorizontal: 14,
-    paddingVertical: 8,
   },
   icon: { marginRight: 8 },
   input: {
     flex: 1,
     fontSize: 15,
-    paddingVertical: 4,
   },
 })

@@ -1,5 +1,6 @@
 import React from 'react'
 import { StyleSheet } from 'react-native'
+import { Text } from 'react-native'
 import { cleanup, render } from '@testing-library/react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ThemeProvider } from '@/design-system/ThemeProvider'
@@ -143,5 +144,50 @@ describe('PillInput letter spacing', () => {
       </SafeAreaProvider>,
     )
     expect(letterSpacingOf(view.getByLabelText('6-digit OTP').props.style) ?? 0).toBe(0)
+  })
+
+  it('keeps single-line PillInput paddingVertical at 0 with or without trailing', async () => {
+    const plain = await render(
+      <ThemeProvider>
+        <PillInput
+          accessibilityLabel="Phone, email or ID"
+          placeholder="Phone, email or ID"
+          value=""
+          onChangeText={jest.fn()}
+        />
+      </ThemeProvider>,
+    )
+    const plainInput = plain.getByLabelText('Phone, email or ID')
+    const plainWrap = StyleSheet.flatten(plainInput.parent?.props.style) as {
+      paddingVertical?: number
+      minHeight?: number
+    }
+    const plainField = StyleSheet.flatten(plainInput.props.style) as {
+      paddingVertical?: number
+      minHeight?: number
+    }
+    expect(plainWrap.paddingVertical).toBe(0)
+    expect(plainWrap.minHeight).toBe(44)
+    expect(plainField.paddingVertical).toBe(0)
+    expect(plainField.minHeight).toBe(44)
+
+    const withTrailing = await render(
+      <ThemeProvider>
+        <PillInput
+          accessibilityLabel="Password or gate PIN"
+          placeholder="Password or gate PIN"
+          value=""
+          onChangeText={jest.fn()}
+          trailing={<Text>Show</Text>}
+        />
+      </ThemeProvider>,
+    )
+    const trailingInput = withTrailing.getByLabelText('Password or gate PIN')
+    const trailingWrap = StyleSheet.flatten(trailingInput.parent?.props.style) as {
+      paddingVertical?: number
+      minHeight?: number
+    }
+    expect(trailingWrap.paddingVertical).toBe(0)
+    expect(trailingWrap.minHeight).toBe(44)
   })
 })

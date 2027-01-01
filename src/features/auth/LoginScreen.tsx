@@ -126,8 +126,9 @@ export function LoginScreen() {
         trailing={
           <Pressable
             accessibilityRole="button"
+            hitSlop={tokens.spaceControlGap}
             onPress={() => setShowSecret((prev) => !prev)}
-            style={{ minHeight: tokens.touchTarget, justifyContent: 'center', paddingLeft: 8 }}
+            style={{ justifyContent: 'center', paddingLeft: tokens.spaceChipGap }}
           >
             <Text style={{ color: tokens.accent, fontFamily: fontFamilies.semiBold }}>
               {showSecret ? t('mobile.login.hideSecret') : t('mobile.login.showSecret')}
