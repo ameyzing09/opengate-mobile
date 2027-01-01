@@ -21,6 +21,7 @@ type Props<T extends string> = {
 export function SegmentedControl<T extends string>({ options, value, onChange }: Props<T>) {
   const { tokens, mode } = useTheme()
   const [width, setWidth] = useState(0)
+  const inset = tokens.spaceChipGap / 2
   const segmentW = width / Math.max(options.length, 1)
   const index = options.findIndex((o) => o.value === value)
   const offset = useSharedValue(index * segmentW)
@@ -30,8 +31,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
   }, [index, segmentW, offset])
 
   const pillStyle = useAnimatedStyle(() => ({
-    transform: [{ translateX: offset.value }],
-    width: segmentW,
+    transform: [{ translateX: offset.value + inset }],
+    width: Math.max(0, segmentW - inset * 2),
   }))
 
   const onLayout = (e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)
@@ -61,9 +62,8 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
           {
             backgroundColor: tokens.bgElevated,
             borderColor: tokens.borderSubtle,
-            top: tokens.spaceChipGap / 2,
-            bottom: tokens.spaceChipGap / 2,
-            left: tokens.spaceChipGap / 2,
+            top: inset,
+            bottom: inset,
             borderRadius: tokens.radiusControl,
           },
         ]}

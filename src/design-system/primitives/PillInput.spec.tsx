@@ -127,7 +127,7 @@ describe('PillInput letter spacing', () => {
     expect(letterSpacingOf(view.getByLabelText('6-digit OTP').props.style) ?? 0).toBe(0)
   })
 
-  it('keeps single-line PillInput paddingVertical at 0 with or without trailing', async () => {
+  it('keeps single-line PillInput padded so the placeholder is not clipped', async () => {
     const plain = await render(
       <ThemeProvider>
         <PillInput
@@ -148,11 +148,9 @@ describe('PillInput letter spacing', () => {
       minHeight?: number
       alignSelf?: string
     }
-    expect(plainWrap.paddingVertical).toBe(0)
+    expect(plainWrap.paddingVertical).toBe(layoutTokens.spaceChipGap)
     expect(plainWrap.minHeight).toBe(layoutTokens.touchTarget)
-    expect(plainField.paddingVertical).toBe(0)
-    expect(plainField.minHeight).toBeUndefined()
-    expect(plainField.alignSelf).toBe('stretch')
+    expect(plainField.minHeight).toBe(layoutTokens.touchTarget)
     expect(plainInput.props.textAlignVertical).toBe('center')
 
     const withTrailing = await render(
@@ -171,7 +169,7 @@ describe('PillInput letter spacing', () => {
       paddingVertical?: number
       minHeight?: number
     }
-    expect(trailingWrap.paddingVertical).toBe(0)
+    expect(trailingWrap.paddingVertical).toBe(layoutTokens.spaceChipGap)
     expect(trailingWrap.minHeight).toBe(layoutTokens.touchTarget)
   })
 })
