@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { StyleSheet, Text, TextInput, View } from 'react-native'
+import { Keyboard, StyleSheet, Text, TextInput, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { AttendanceRecord, DailyHelpStaff } from '@/core/daily-help/dailyHelpSchemas'
 import { getApiErrorMessage } from '@/core/http/apiErrorMessage'
@@ -55,6 +55,8 @@ export function GuardDailyHelpPanel() {
     try {
       const result = await dailyHelp.checkInOut({ pinOrQrToken: token })
       setLastResult(result)
+      setPin('')
+      Keyboard.dismiss()
       await refreshOnSite()
     } catch (err) {
       setLastResult(null)
@@ -77,6 +79,7 @@ export function GuardDailyHelpPanel() {
             onChangeText={(v) => setPin(v.replace(/\D/g, '').slice(0, 6))}
             keyboardType="number-pad"
             maxLength={6}
+            secureTextEntry
             placeholder={t('dailyHelp.pinLabel')}
             placeholderTextColor={tokens.textMuted}
             style={[
@@ -86,7 +89,6 @@ export function GuardDailyHelpPanel() {
                 borderColor: tokens.borderSubtle,
                 color: tokens.textPrimary,
                 fontFamily: fontFamilies.semiBold,
-                letterSpacing: pin.length > 0 ? 6 : 0,
               },
             ]}
           />

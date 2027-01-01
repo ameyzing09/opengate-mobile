@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
+import { Keyboard, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 import { formatFlatLabel } from '@/core/gate/formatFlatLabel'
@@ -61,6 +61,8 @@ export function GuardVerifyOtpPanel({ onVerified }: Props) {
     try {
       const entry = await guestPasses.verify({ flatId: nextFlatId, otpCode: nextOtp })
       setVerifiedName(entry.visitorName ?? t('gate.verified'))
+      setOtp('')
+      Keyboard.dismiss()
       onVerified()
     } catch (err) {
       await fail(getApiErrorMessage(err) || t('gate.invalidOtp'))
