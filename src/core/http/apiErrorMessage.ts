@@ -14,6 +14,7 @@ type NestErrorBody = {
   message?: string | string[]
   statusCode?: number
   error?: string
+  code?: string
 }
 
 function collectMessage(body: NestErrorBody): string | null {
@@ -39,8 +40,14 @@ export function parseApiErrorMessage(status: number, raw: string): ApiRequestErr
   try {
     const parsed = JSON.parse(raw) as NestErrorBody
     const msg = collectMessage(parsed)
+    const code = typeof parsed.code === 'string' && parsed.code.trim().length > 0
+      ? parsed.code.trim()
+      : undefined
     if (msg) {
-      return new ApiRequestError(msg, status)
+      return new ApiRequestError(msg, status, code)
+    }
+    if (code) {
+      return new ApiRequestError('Request failed — try again.', status, code)
     }
   } catch {
     if (raw.trim().length > 0) {

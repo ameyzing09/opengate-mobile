@@ -14,6 +14,10 @@ import { GateStreamService } from '@/core/gate/GateStreamService'
 import { GuestPassService } from '@/core/passes/GuestPassService'
 import { DailyHelpService } from '@/core/daily-help/DailyHelpService'
 import { VehicleService } from '@/core/vehicles/VehicleService'
+import { NoticesService } from '@/core/notices/NoticesService'
+import { PollsService } from '@/core/polls/PollsService'
+import { HelpdeskService } from '@/core/helpdesk/HelpdeskService'
+import { AmenityService } from '@/core/amenities/AmenityService'
 
 export type AppServices = {
   sessionStore: SecureAuthSessionStore
@@ -31,6 +35,10 @@ export type AppServices = {
   guestPasses: GuestPassService
   dailyHelp: DailyHelpService
   vehicles: VehicleService
+  notices: NoticesService
+  polls: PollsService
+  helpdesk: HelpdeskService
+  amenities: AmenityService
 }
 
 export function createAppServices(): AppServices {
@@ -57,6 +65,15 @@ export function createAppServices(): AppServices {
   const guestPasses = new GuestPassService(apiClient)
   const dailyHelp = new DailyHelpService(apiClient)
   const vehicles = new VehicleService(apiClient)
+  const notices = new NoticesService(apiClient)
+  const polls = new PollsService(apiClient)
+  const helpdesk = new HelpdeskService(
+    apiClient,
+    photoCompression,
+    sessionStore,
+    mediaCache,
+  )
+  const amenities = new AmenityService(apiClient)
   gate.bindOnlineFlush()
   return {
     sessionStore,
@@ -74,5 +91,9 @@ export function createAppServices(): AppServices {
     guestPasses,
     dailyHelp,
     vehicles,
+    notices,
+    polls,
+    helpdesk,
+    amenities,
   }
 }

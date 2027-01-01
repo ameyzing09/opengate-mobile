@@ -60,6 +60,11 @@ jest.mock('expo-linear-gradient', () => {
   return { LinearGradient: View }
 })
 
+jest.mock('expo-blur', () => {
+  const { View } = require('react-native') as typeof import('react-native')
+  return { BlurView: View }
+})
+
 jest.mock('lucide-react-native', () => {
   const ReactLib = require('react') as typeof import('react')
   const { View } = require('react-native') as typeof import('react-native')
@@ -155,6 +160,24 @@ const mockServices: AppServices = {
     create: jest.fn(),
     remove: jest.fn(),
   },
+  notices: { list: jest.fn().mockResolvedValue([]), markRead: jest.fn() },
+  polls: { list: jest.fn().mockResolvedValue([]), vote: jest.fn() },
+  helpdesk: {
+    listTickets: jest.fn().mockResolvedValue([]),
+    uploadPhoto: jest.fn(),
+    createTicket: jest.fn(),
+    cancelTicket: jest.fn(),
+    rateTicket: jest.fn(),
+    getPhotoUrl: jest.fn(),
+    fetchPhotoUri: jest.fn(),
+    evictPhoto: jest.fn(),
+  },
+  amenities: {
+    listAmenities: jest.fn().mockResolvedValue([]),
+    listBookings: jest.fn().mockResolvedValue([]),
+    createBooking: jest.fn(),
+    cancelBooking: jest.fn(),
+  },
 } as unknown as AppServices
 
 jest.mock('@/providers/ServicesProvider', () => ({
@@ -222,6 +245,10 @@ describe('Expo Router boot render smoke', () => {
     ['account', '../../app/account'],
     ['vehicles', '../../app/(resident)/vehicles'],
     ['create-pass', '../../app/(resident)/create-pass'],
+    ['notices-polls', '../../app/(resident)/notices-polls'],
+    ['services', '../../app/(resident)/services'],
+    ['raise-ticket', '../../app/(resident)/raise-ticket'],
+    ['book-amenity', '../../app/(resident)/book-amenity'],
     ['quick-entry', '../../app/(guard)/quick-entry'],
   ] as const)('mounts %s route', async (_name, modulePath) => {
     const Route = require(modulePath).default as React.ComponentType

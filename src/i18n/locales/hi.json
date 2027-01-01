@@ -959,6 +959,19 @@
       "communityTab": "समुदाय",
       "sliceStub": "अगले स्लाइस में आएगा।"
     },
+    "community": {
+      "noticesPollsSubtitle": "परिपत्र और सोसाइटी मतदान",
+      "servicesSubtitle": "हेल्पडेस्क शिकायतें और सुविधा बुकिंग",
+      "flatKycSubtitle": "परिवार, KYC और फ़्लैट विवरण",
+      "accountsSubtitle": "बकाया, NOC और सोसाइटी दस्तावेज़",
+      "slice3b": "स्लाइस 3B",
+      "hubCounts": "{{unread}} अपठित · {{polls}} सक्रिय",
+      "openTickets": "{{count}} खुली",
+      "pinned": "पिन किया",
+      "bookSlot": "+ स्लॉट बुक करें",
+      "endSlot": "तक",
+      "noticeDetail": "सूचना"
+    },
     "home": {
       "residentTitle": "होम",
       "guardTitle": "गेट",
