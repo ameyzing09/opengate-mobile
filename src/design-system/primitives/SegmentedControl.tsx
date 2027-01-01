@@ -39,7 +39,15 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
   return (
     <View
       onLayout={onLayout}
-      style={[styles.track, { backgroundColor: tokens.bgGlass, borderColor: tokens.borderSubtle }]}
+      style={[
+        styles.track,
+        {
+          backgroundColor: tokens.bgGlass,
+          borderColor: tokens.borderSubtle,
+          borderRadius: tokens.radiusControl,
+          minHeight: tokens.touchTarget,
+        },
+      ]}
     >
       <BlurView
         intensity={mode === 'light' ? 24 : 12}
@@ -50,7 +58,14 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
         style={[
           styles.pill,
           pillStyle,
-          { backgroundColor: tokens.bgElevated, borderColor: tokens.borderSubtle },
+          {
+            backgroundColor: tokens.bgElevated,
+            borderColor: tokens.borderSubtle,
+            top: tokens.spaceChipGap / 2,
+            bottom: tokens.spaceChipGap / 2,
+            left: tokens.spaceChipGap / 2,
+            borderRadius: tokens.radiusControl,
+          },
         ]}
       />
       {options.map((opt) => {
@@ -58,7 +73,7 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
         return (
           <Pressable
             key={opt.value}
-            style={styles.segment}
+            style={[styles.segment, { paddingHorizontal: tokens.spaceChipGap }]}
             accessibilityRole="button"
             accessibilityState={{ selected }}
             onPress={() => {
@@ -84,18 +99,12 @@ export function SegmentedControl<T extends string>({ options, value, onChange }:
 const styles = StyleSheet.create({
   track: {
     flexDirection: 'row',
-    borderRadius: 9999,
     borderWidth: StyleSheet.hairlineWidth,
     overflow: 'hidden',
-    minHeight: 44,
     position: 'relative',
   },
   pill: {
     position: 'absolute',
-    top: 4,
-    bottom: 4,
-    left: 4,
-    borderRadius: 9999,
     borderWidth: StyleSheet.hairlineWidth,
   },
   segment: {
@@ -103,7 +112,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1,
-    paddingHorizontal: 8,
   },
   label: {
     fontFamily: fontFamilies.semiBold,

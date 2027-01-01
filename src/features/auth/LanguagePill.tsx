@@ -10,8 +10,6 @@ const LANGS = [
   { code: 'hi' as const, labelKey: 'lang.hi' },
 ]
 
-const SEGMENT_HIT_SLOP = { top: 5, bottom: 5, left: 0, right: 0 }
-
 export function LanguagePill() {
   const { t, i18n } = useTranslation()
   const { tokens } = useTheme()
@@ -28,6 +26,8 @@ export function LanguagePill() {
           borderColor: tokens.borderSubtle,
           backgroundColor: tokens.bgGlass,
           borderRadius: tokens.radiusControl,
+          padding: tokens.spaceChipGap / 2,
+          gap: tokens.spaceChipGap / 4,
         },
       ]}
       accessibilityRole="tablist"
@@ -39,13 +39,15 @@ export function LanguagePill() {
             key={lang.code}
             accessibilityRole="tab"
             accessibilityState={{ selected }}
-            hitSlop={SEGMENT_HIT_SLOP}
             onPress={() => void changeAppLocale(lang.code)}
             style={[
               styles.chip,
               {
                 borderRadius: tokens.radiusControl,
                 backgroundColor: selected ? tokens.accent : 'transparent',
+                minWidth: tokens.touchTarget,
+                minHeight: tokens.touchTarget,
+                paddingHorizontal: tokens.spaceChipGap,
               },
             ]}
           >
@@ -69,13 +71,8 @@ const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
     borderWidth: StyleSheet.hairlineWidth,
-    padding: 3,
-    gap: 2,
   },
   chip: {
-    minHeight: 34,
-    minWidth: 44,
-    paddingHorizontal: 10,
     justifyContent: 'center',
     alignItems: 'center',
   },

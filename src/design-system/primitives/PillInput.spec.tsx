@@ -5,6 +5,7 @@ import { cleanup, render } from '@testing-library/react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ThemeProvider } from '@/design-system/ThemeProvider'
 import { PillInput } from '@/design-system/primitives/PillInput'
+import { layoutTokens } from '@/design-system/tokens'
 import { GuardVerifyOtpPanel } from '@/features/guard/tools/GuardVerifyOtpPanel'
 import type { AppServices } from '@/providers/createAppServices'
 import '@/i18n'
@@ -148,7 +149,7 @@ describe('PillInput letter spacing', () => {
       alignSelf?: string
     }
     expect(plainWrap.paddingVertical).toBe(0)
-    expect(plainWrap.minHeight).toBe(44)
+    expect(plainWrap.minHeight).toBe(layoutTokens.touchTarget)
     expect(plainField.paddingVertical).toBe(0)
     expect(plainField.minHeight).toBeUndefined()
     expect(plainField.alignSelf).toBe('stretch')
@@ -171,6 +172,6 @@ describe('PillInput letter spacing', () => {
       minHeight?: number
     }
     expect(trailingWrap.paddingVertical).toBe(0)
-    expect(trailingWrap.minHeight).toBe(44)
+    expect(trailingWrap.minHeight).toBe(layoutTokens.touchTarget)
   })
 })

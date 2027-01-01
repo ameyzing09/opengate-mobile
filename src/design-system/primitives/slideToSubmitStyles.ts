@@ -1,7 +1,8 @@
 import { StyleSheet } from 'react-native'
+import { layoutTokens } from '@/design-system/tokens'
 
-export const SLIDE_PUCK = 44
-export const SLIDE_INSET = 4
+export const SLIDE_PUCK = layoutTokens.touchTarget
+export const SLIDE_INSET = layoutTokens.spaceChipGap / 2
 
 export const slideToSubmitStyles = StyleSheet.create({
   track: {
