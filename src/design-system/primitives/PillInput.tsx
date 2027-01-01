@@ -70,6 +70,7 @@ export function PillInput({
           {
             color: tokens.textPrimary,
             fontFamily: fontFamilies.regular,
+            letterSpacing: secureTextEntry ? undefined : 0,
           },
         ]}
       />
@@ -91,6 +92,5 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     paddingVertical: 4,
-    letterSpacing: 0,
   },
 })

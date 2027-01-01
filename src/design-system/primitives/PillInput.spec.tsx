@@ -74,6 +74,47 @@ describe('PillInput letter spacing', () => {
     expect(letterSpacingOf(view.getByLabelText('Phone, email or ID').props.style)).toBe(0)
   })
 
+  it('does not set letterSpacing on a secure password placeholder', async () => {
+    const view = await render(
+      <ThemeProvider>
+        <PillInput
+          accessibilityLabel="Password or gate PIN"
+          placeholder="Password or gate PIN"
+          value=""
+          onChangeText={jest.fn()}
+          secureTextEntry
+        />
+      </ThemeProvider>,
+    )
+    expect(letterSpacingOf(view.getByLabelText('Password or gate PIN').props.style)).toBeUndefined()
+  })
+
+  it('applies letterSpacing 0 after a secure field is revealed', async () => {
+    const view = await render(
+      <ThemeProvider>
+        <PillInput
+          accessibilityLabel="Password or gate PIN"
+          placeholder="Password or gate PIN"
+          value=""
+          onChangeText={jest.fn()}
+          secureTextEntry
+        />
+      </ThemeProvider>,
+    )
+    await view.rerender(
+      <ThemeProvider>
+        <PillInput
+          accessibilityLabel="Password or gate PIN"
+          placeholder="Password or gate PIN"
+          value=""
+          onChangeText={jest.fn()}
+          secureTextEntry={false}
+        />
+      </ThemeProvider>,
+    )
+    expect(letterSpacingOf(view.getByLabelText('Password or gate PIN').props.style)).toBe(0)
+  })
+
   it('keeps BottomSheetPillInput empty placeholder letterSpacing at 0', async () => {
     const view = await render(
       <ThemeProvider>
