@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { Poll } from '@/core/polls/pollSchemas'
@@ -23,10 +23,15 @@ export function PollCard({ poll, conflictMessage, onUpdated, onConflict }: Props
   const { tokens } = useTheme()
   const { polls } = useServices()
   const [error, setError] = useState<string | null>(null)
-  const locked = poll.myFlatVotedOptionId !== null || poll.isClosed
+  const [voting, setVoting] = useState(false)
+  const votingRef = useRef(false)
+  const locked = poll.myFlatVotedOptionId !== null || poll.isClosed || voting
   const alert = error ?? conflictMessage
 
   const vote = async (optionId: string) => {
+    if (locked || votingRef.current) return
+    votingRef.current = true
+    setVoting(true)
     setError(null)
     try {
       onUpdated(await polls.vote(poll.id, optionId))
@@ -37,6 +42,9 @@ export function PollCard({ poll, conflictMessage, onUpdated, onConflict }: Props
         return
       }
       setError(getApiErrorMessage(err))
+    } finally {
+      votingRef.current = false
+      setVoting(false)
     }
   }
 

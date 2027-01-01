@@ -1,5 +1,5 @@
 import { Image, Modal, Pressable, Text, useWindowDimensions, View } from 'react-native'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { X } from 'lucide-react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
@@ -31,6 +31,10 @@ export function HelpdeskPhotoModal({
   const { width, height } = useWindowDimensions()
   const [uri, setUri] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const loadPhotoRef = useRef(loadPhoto)
+  const evictPhotoRef = useRef(evictPhoto)
+  loadPhotoRef.current = loadPhoto
+  evictPhotoRef.current = evictPhoto
 
   const imageStyle = useMemo(
     () => ({
@@ -49,21 +53,30 @@ export function HelpdeskPhotoModal({
     let alive = true
     setUri(null)
     setError(null)
-    void loadPhoto(ticketId, kind)
+    void loadPhotoRef.current(ticketId, kind)
       .then((local) => {
-        if (alive) setUri(local)
+        if (alive) {
+          setUri(local)
+          return
+        }
+        void evictPhotoRef.current(ticketId, kind)
       })
       .catch(() => {
-        if (alive) setError(t('mobile.errors.generic'))
+        if (alive) {
+          setError(t('mobile.errors.generic'))
+          return
+        }
+        void evictPhotoRef.current(ticketId, kind)
       })
     return () => {
       alive = false
+      void evictPhotoRef.current(ticketId, kind)
     }
-  }, [kind, loadPhoto, open, t, ticketId])
+  }, [kind, open, t, ticketId])
 
   const handleClose = () => {
     if (ticketId && kind) {
-      void evictPhoto(ticketId, kind)
+      void evictPhotoRef.current(ticketId, kind)
     }
     setUri(null)
     onClose()

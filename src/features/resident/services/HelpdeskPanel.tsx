@@ -24,6 +24,14 @@ export function HelpdeskPanel() {
   const [error, setError] = useState<string | null>(null)
   const [busyId, setBusyId] = useState<string | null>(null)
   const [photo, setPhoto] = useState<{ ticketId: string; kind: HelpdeskPhotoKind } | null>(null)
+  const loadPhoto = useCallback(
+    (id: string, kind: HelpdeskPhotoKind) => helpdesk.fetchPhotoUri(id, kind),
+    [helpdesk],
+  )
+  const evictPhoto = useCallback(
+    (id: string, kind: HelpdeskPhotoKind) => helpdesk.evictPhoto(id, kind),
+    [helpdesk],
+  )
 
   const refresh = useCallback(async () => {
     try {
@@ -95,8 +103,8 @@ export function HelpdeskPanel() {
         ticketId={photo?.ticketId ?? null}
         kind={photo?.kind ?? null}
         onClose={() => setPhoto(null)}
-        loadPhoto={(id, kind) => helpdesk.fetchPhotoUri(id, kind)}
-        evictPhoto={(id, kind) => helpdesk.evictPhoto(id, kind)}
+        loadPhoto={loadPhoto}
+        evictPhoto={evictPhoto}
       />
     </Stack>
   )

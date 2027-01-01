@@ -225,6 +225,25 @@ describe('Expo Router app/ hygiene', () => {
     expect(fs.existsSync(path.join(__dirname, '../app'))).toBe(false)
   })
 
+  it('keeps Slice 3A resident routes thin with zero business logic', () => {
+    const slice3a = [
+      '(resident)/notices-polls.tsx',
+      '(resident)/services.tsx',
+      '(resident)/raise-ticket.tsx',
+      '(resident)/book-amenity.tsx',
+    ]
+    const banned =
+      /\b(useState|useEffect|useCallback|useMemo|useServices|fetch\(|axios|XMLHttpRequest)\b/
+    for (const relative of slice3a) {
+      const filePath = path.join(APP_ROOT, relative)
+      expect(fs.existsSync(filePath)).toBe(true)
+      const text = fs.readFileSync(filePath, 'utf8')
+      expect(text).not.toMatch(banned)
+      expect(text).toMatch(/export default function/)
+      expect(text.split(/\n/).length).toBeLessThanOrEqual(12)
+    }
+  })
+
   it.each(appFiles.map((file) => [path.relative(APP_ROOT, file), file] as const))(
     '%s imports and default-exports a route component',
     (_relative, filePath) => {

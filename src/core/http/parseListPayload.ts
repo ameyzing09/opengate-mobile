@@ -21,5 +21,5 @@ export function parseListPayload<T extends z.ZodType>(
   if (paged.success) {
     return paged.data.items
   }
-  return z.array(itemSchema).parse(raw)
+  return wrappedListSchema(itemSchema).parse(raw).data
 }
