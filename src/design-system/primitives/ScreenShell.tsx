@@ -4,12 +4,10 @@ import { ScrollView, StyleSheet, Text, View, type ViewProps } from 'react-native
 import { screenShellStyles as styles } from '@/design-system/primitives/screenShellStyles'
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { ReactNode } from 'react'
-import { useTranslation } from 'react-i18next'
-import { ChevronLeft, UserRound } from 'lucide-react-native'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
-import { IconTapButton } from '@/design-system/primitives/IconTapButton'
 import { AccountSheet } from '@/design-system/primitives/AccountSheet'
+import { ScreenShellHeader } from '@/design-system/primitives/ScreenShellHeader'
 import { appVersion } from '@/appVersion'
 
 type Props = ViewProps & {
@@ -44,7 +42,6 @@ export function ScreenShell({
   scroll = true,
   style,
 }: Props) {
-  const { t } = useTranslation()
   const { tokens } = useTheme()
   const insets = useSafeAreaInsets()
   const [internalAccountOpen, setInternalAccountOpen] = useState(false)
@@ -81,37 +78,13 @@ export function ScreenShell({
           <Text style={[styles.version, { color: tokens.textMuted, fontFamily: fontFamilies.medium }]}>
             v{appVersion}
           </Text>
-          <View style={styles.headerRow}>
-            {onBack ? (
-              <IconTapButton accessibilityLabel={t('flatKyc.back')} onPress={onBack}>
-                <ChevronLeft size={22} color={tokens.textPrimary} />
-              </IconTapButton>
-            ) : (
-              <View style={styles.backSpacer} />
-            )}
-            {title ? (
-              <Text
-                style={[styles.title, { color: tokens.textPrimary, fontFamily: fontFamilies.semiBold }]}
-                numberOfLines={1}
-              >
-                {title}
-              </Text>
-            ) : (
-              <View style={styles.flex} />
-            )}
-            <View style={styles.headerEnd}>
-              {headerAction}
-              {accountVisible ? (
-                <IconTapButton
-                  accessibilityLabel={t('account.openMenu')}
-                  onPress={openAccount}
-                  style={styles.accountBtn}
-                >
-                  <UserRound size={20} color={tokens.textPrimary} />
-                </IconTapButton>
-              ) : null}
-            </View>
-          </View>
+          <ScreenShellHeader
+            title={title}
+            onBack={onBack}
+            headerAction={headerAction}
+            accountVisible={accountVisible}
+            onAccountPress={openAccount}
+          />
           <Body
             contentContainerStyle={[
               styles.content,

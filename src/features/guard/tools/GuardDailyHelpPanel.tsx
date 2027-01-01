@@ -81,8 +81,13 @@ export function GuardDailyHelpPanel() {
             placeholderTextColor={tokens.textMuted}
             style={[
               styles.pin,
-              tabularNums,
-              { borderColor: tokens.borderSubtle, color: tokens.textPrimary, fontFamily: fontFamilies.semiBold },
+              pin.length > 0 ? tabularNums : null,
+              {
+                borderColor: tokens.borderSubtle,
+                color: tokens.textPrimary,
+                fontFamily: fontFamilies.semiBold,
+                letterSpacing: pin.length > 0 ? 6 : 0,
+              },
             ]}
           />
           <TactileButton
@@ -125,8 +130,11 @@ export function GuardDailyHelpPanel() {
         </View>
       </SurfaceCard>
       <SurfaceCard>
-        <Text style={{ fontFamily: fontFamilies.semiBold, color: tokens.textPrimary, marginBottom: 8 }}>
+        <Text style={{ fontFamily: fontFamilies.semiBold, color: tokens.textPrimary, marginBottom: 4 }}>
           {t('dailyHelp.onSiteTitle')}
+        </Text>
+        <Text style={{ color: tokens.textMuted, fontFamily: fontFamilies.regular, marginBottom: 8 }}>
+          {t('mobile.dailyHelpCheckoutHint')}
         </Text>
         {onSite.length === 0 ? (
           <Text style={{ color: tokens.textMuted }}>{t('dailyHelp.onSiteEmpty')}</Text>
@@ -148,7 +156,7 @@ export function GuardDailyHelpPanel() {
 }
 
 const styles = StyleSheet.create({
-  pin: { fontSize: 24, letterSpacing: 6, borderWidth: 1, borderRadius: 16, padding: 12, textAlign: 'center' },
+  pin: { fontSize: 24, borderWidth: 1, borderRadius: 16, padding: 12, textAlign: 'center' },
   result: { flexDirection: 'row', gap: 8, padding: 12, borderRadius: 16, alignItems: 'center' },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 6 },
 })

@@ -4,6 +4,7 @@ import { useState } from 'react'
 import type { GateEntry } from '@/core/api/gateSchemas'
 import { formatFlatLabel } from '@/core/gate/formatFlatLabel'
 import { BottomSheet } from '@/design-system/primitives/BottomSheet'
+import { Stack } from '@/design-system/primitives/Stack'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { EntryTypeGrid } from '@/features/guard/EntryTypeGrid'
 import { PhotoCaptureModal } from '@/features/guard/PhotoCaptureModal'
@@ -35,7 +36,9 @@ export function QuickEntrySheet({ open, onClose, onLogged }: Props) {
         open={open && !cameraOpen}
         scrollable
         title={t('gate.quickEntryTitle')}
-        onClose={onClose}
+        onClose={() => {
+          if (!cameraOpen) onClose()
+        }}
         closeAccessibilityLabel={t('a11y.close')}
         footer={
           <TactileButton
@@ -46,64 +49,66 @@ export function QuickEntrySheet({ open, onClose, onLogged }: Props) {
           />
         }
       >
-        <EntryTypeGrid value={sheet.entryType} onChange={sheet.setEntryType} />
-        {sheet.error ? (
-          <Text
-            accessibilityRole="alert"
-            style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}
-          >
-            {sheet.error}
-          </Text>
-        ) : null}
-        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.wings}>
-          <Pressable onPress={() => sheet.setWing(undefined)} style={styles.wingChip}>
-            <Text style={{ fontFamily: fontFamilies.medium }}>{t('gate.allWings')}</Text>
-          </Pressable>
-          {sheet.wings.map((w) => (
-            <Pressable key={w} onPress={() => sheet.setWing(w)} style={styles.wingChip}>
-              <Text style={{ fontFamily: fontFamilies.medium }}>{w}</Text>
+        <Stack gap="control">
+          <EntryTypeGrid value={sheet.entryType} onChange={sheet.setEntryType} />
+          {sheet.error ? (
+            <Text
+              accessibilityRole="alert"
+              style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}
+            >
+              {sheet.error}
+            </Text>
+          ) : null}
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.wings}>
+            <Pressable onPress={() => sheet.setWing(undefined)} style={styles.wingChip}>
+              <Text style={{ fontFamily: fontFamilies.medium }}>{t('gate.allWings')}</Text>
             </Pressable>
-          ))}
-        </ScrollView>
-        <View style={styles.flatGrid}>
-          {sheet.visibleFlats.map((item) => {
-            const label = formatFlatLabel(item.wing, item.flatNumber)
-            const selected = sheet.flat?.flatId === item.flatId
-            return (
-              <Pressable
-                key={item.flatId}
-                onPress={() => sheet.setFlat(item)}
-                style={[
-                  styles.flatChip,
-                  {
-                    borderColor: selected ? tokens.accent : tokens.borderSubtle,
-                    minHeight: tokens.touchTarget,
-                  },
-                ]}
-              >
-                <Text style={[tabularNums, { fontFamily: fontFamilies.semiBold }]}>{label}</Text>
+            {sheet.wings.map((w) => (
+              <Pressable key={w} onPress={() => sheet.setWing(w)} style={styles.wingChip}>
+                <Text style={{ fontFamily: fontFamilies.medium }}>{w}</Text>
               </Pressable>
-            )
-          })}
-        </View>
-        {ENTRY_TYPES.map((type) =>
-          type === sheet.entryType ? (
-            <QuickEntryTypePanel
-              key={type}
-              entryType={type}
-              visitorName={sheet.visitorName}
-              onVisitorName={sheet.setVisitorName}
-              vehicle={sheet.vehicle}
-              onVehicle={sheet.setVehicle}
-              partners={sheet.partners}
-              partner={sheet.partner}
-              onPartner={(v) => sheet.setPartner(v as typeof sheet.partner)}
-              photoUri={sheet.photoUri}
-              onCapturePhoto={() => setCameraOpen(true)}
-              onRemovePhoto={() => sheet.setPhotoUri(undefined)}
-            />
-          ) : null,
-        )}
+            ))}
+          </ScrollView>
+          <View style={styles.flatGrid}>
+            {sheet.visibleFlats.map((item) => {
+              const label = formatFlatLabel(item.wing, item.flatNumber)
+              const selected = sheet.flat?.flatId === item.flatId
+              return (
+                <Pressable
+                  key={item.flatId}
+                  onPress={() => sheet.setFlat(item)}
+                  style={[
+                    styles.flatChip,
+                    {
+                      borderColor: selected ? tokens.accent : tokens.borderSubtle,
+                      minHeight: tokens.touchTarget,
+                    },
+                  ]}
+                >
+                  <Text style={[tabularNums, { fontFamily: fontFamilies.semiBold }]}>{label}</Text>
+                </Pressable>
+              )
+            })}
+          </View>
+          {ENTRY_TYPES.map((type) =>
+            type === sheet.entryType ? (
+              <QuickEntryTypePanel
+                key={type}
+                entryType={type}
+                visitorName={sheet.visitorName}
+                onVisitorName={sheet.setVisitorName}
+                vehicle={sheet.vehicle}
+                onVehicle={sheet.setVehicle}
+                partners={sheet.partners}
+                partner={sheet.partner}
+                onPartner={(v) => sheet.setPartner(v as typeof sheet.partner)}
+                photoUri={sheet.photoUri}
+                onCapturePhoto={() => setCameraOpen(true)}
+                onRemovePhoto={() => sheet.setPhotoUri(undefined)}
+              />
+            ) : null,
+          )}
+        </Stack>
       </BottomSheet>
       <PhotoCaptureModal
         open={cameraOpen}

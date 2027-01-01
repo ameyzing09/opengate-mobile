@@ -129,6 +129,8 @@ describe('BottomSheet', () => {
     const firstMounts = mockMountCount
 
     await fireEvent.press(view.getByLabelText('Close'))
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(view.getByTestId('bottom-sheet-host').props.pointerEvents).toBe('none')
     await act(async () => {
       jest.advanceTimersByTime(350)
     })
@@ -147,7 +149,7 @@ describe('BottomSheet', () => {
     await fireEvent.press(view.getByText('Open sheet'))
     await fireEvent.press(view.getByLabelText('Close'))
     expect(mockCloseSpy).toHaveBeenCalled()
-    expect(onClose).not.toHaveBeenCalled()
+    expect(onClose).toHaveBeenCalledTimes(1)
     await act(async () => {
       jest.advanceTimersByTime(350)
     })
@@ -178,5 +180,49 @@ describe('BottomSheet', () => {
     expect(mockLastSheetProps.footerComponent).toBeUndefined()
     expect(mockLastSheetProps.enableDynamicSizing).toBe(false)
     expect(mockLastSheetProps.snapPoints).toEqual([expect.any(Number)])
+  })
+
+  it('reopens cleanly if open toggles true-false-true before the close timer expires', async () => {
+    const onClose = jest.fn()
+    function ToggleHarness({ open }: { open: boolean }) {
+      return (
+        <BottomSheet open={open} title="Vehicles" onClose={onClose} closeAccessibilityLabel="Close">
+          <Text>Sheet body</Text>
+        </BottomSheet>
+      )
+    }
+    const view = await wrap(<ToggleHarness open />)
+    expect(view.getByTestId('gorhom-sheet')).toBeTruthy()
+    const firstMounts = mockMountCount
+
+    await view.rerender(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <ThemeProvider>
+          <ToggleHarness open={false} />
+        </ThemeProvider>
+      </SafeAreaProvider>,
+    )
+    expect(onClose).toHaveBeenCalledTimes(1)
+    expect(view.getByTestId('gorhom-sheet')).toBeTruthy()
+
+    await view.rerender(
+      <SafeAreaProvider initialMetrics={metrics}>
+        <ThemeProvider>
+          <ToggleHarness open />
+        </ThemeProvider>
+      </SafeAreaProvider>,
+    )
+    expect(view.getByTestId('gorhom-sheet')).toBeTruthy()
+    expect(mockMountCount).toBeGreaterThan(firstMounts)
+    expect(mockLastSheetProps.index).toBe(0)
+
+    const staleChange = mockChangeHandlers[0]
+    await act(async () => {
+      staleChange?.(-1)
+      jest.advanceTimersByTime(350)
+    })
+    expect(view.getByTestId('gorhom-sheet')).toBeTruthy()
+    expect(view.getByText('Sheet body')).toBeTruthy()
+    expect(onClose).toHaveBeenCalledTimes(1)
   })
 })

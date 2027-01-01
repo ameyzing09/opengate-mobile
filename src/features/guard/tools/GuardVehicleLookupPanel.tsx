@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
-import { StyleSheet, Text, TextInput, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { Vehicle } from '@/core/vehicles/vehicleSchemas'
 import { formatFlatLabel } from '@/core/gate/formatFlatLabel'
 import { getApiErrorMessage } from '@/core/http/apiErrorMessage'
 import { Badge } from '@/design-system/primitives/Badge'
+import { PillInput } from '@/design-system/primitives/PillInput'
 import { SkeletonList } from '@/design-system/primitives/Skeleton'
 import { SurfaceCard } from '@/design-system/primitives/SurfaceCard'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
@@ -31,6 +32,7 @@ export function GuardVehicleLookupPanel() {
         setHits([])
         setSearched(false)
         setError(null)
+        setLoading(false)
         return
       }
       setLoading(true)
@@ -53,25 +55,18 @@ export function GuardVehicleLookupPanel() {
     void runSearch(debounced)
   }, [debounced, runSearch])
 
-  if (loading && !searched) return <SkeletonList count={4} />
-
   return (
     <View style={{ gap: tokens.spaceControlGap }}>
       <SurfaceCard>
-        <TextInput
+        <PillInput
           accessibilityLabel={t('vehicles.searchLabel')}
           value={query}
           onChangeText={(v) => setQuery(v.toUpperCase())}
           placeholder={t('vehicles.searchPlaceholder')}
-          placeholderTextColor={tokens.textMuted}
           autoCapitalize="characters"
-          style={[
-            styles.input,
-            tabularNums,
-            { borderColor: tokens.borderSubtle, color: tokens.textPrimary, fontFamily: fontFamilies.medium },
-          ]}
         />
       </SurfaceCard>
+      {loading ? <SkeletonList count={2} /> : null}
       {error ? (
         <View accessibilityRole="alert">
           <Text style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>{error}</Text>
@@ -103,7 +98,3 @@ export function GuardVehicleLookupPanel() {
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  input: { borderWidth: 1, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 12, fontSize: 16 },
-})

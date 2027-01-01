@@ -121,8 +121,13 @@ export function GuardVerifyOtpPanel({ onVerified }: Props) {
               placeholderTextColor={tokens.textMuted}
               style={[
                 styles.otp,
-                tabularNums,
-                { color: tokens.textPrimary, borderColor: tokens.borderSubtle, fontFamily: fontFamilies.semiBold },
+                otp.length > 0 ? tabularNums : null,
+                {
+                  color: tokens.textPrimary,
+                  borderColor: tokens.borderSubtle,
+                  fontFamily: fontFamilies.semiBold,
+                  letterSpacing: otp.length > 0 ? 8 : 0,
+                },
               ]}
             />
           </Animated.View>
@@ -156,6 +161,6 @@ const styles = StyleSheet.create({
   wings: { gap: 12, paddingVertical: 4 },
   flatGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   flatChip: { borderWidth: 1, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 8 },
-  otp: { fontSize: 28, letterSpacing: 8, borderWidth: 1, borderRadius: 16, padding: 12, textAlign: 'center' },
+  otp: { fontSize: 28, borderWidth: 1, borderRadius: 16, padding: 12, textAlign: 'center' },
   success: { flexDirection: 'row', alignItems: 'center', gap: 8, padding: 12, borderRadius: 16 },
 })

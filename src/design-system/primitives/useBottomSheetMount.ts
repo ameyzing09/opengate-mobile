@@ -7,8 +7,12 @@ export const SHEET_SCROLL_DETENT_RATIO = 0.88
 export function useBottomSheetMount(open: boolean, onClose: () => void) {
   const sheetRef = useRef<BottomSheetMethods>(null)
   const [mounted, setMounted] = useState(false)
+  const [closing, setClosing] = useState(false)
   const [instanceKey, setInstanceKey] = useState(0)
+  const generationRef = useRef(0)
   const closedRef = useRef(true)
+  const closingRef = useRef(false)
+  const notifiedRef = useRef(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const onCloseRef = useRef(onClose)
   const prevOpenRef = useRef(false)
@@ -21,34 +25,55 @@ export function useBottomSheetMount(open: boolean, onClose: () => void) {
     }
   }, [])
 
-  const finishClose = useCallback(() => {
-    if (closedRef.current) return
-    closedRef.current = true
-    clearTimer()
-    setMounted(false)
+  const notifyClose = useCallback(() => {
+    if (notifiedRef.current) return
+    notifiedRef.current = true
     onCloseRef.current()
-  }, [clearTimer])
+  }, [])
+
+  const finishClose = useCallback(() => {
+    if (closedRef.current || !closingRef.current) return
+    closedRef.current = true
+    closingRef.current = false
+    clearTimer()
+    setClosing(false)
+    setMounted(false)
+    notifyClose()
+  }, [clearTimer, notifyClose])
 
   const requestClose = useCallback(() => {
     if (closedRef.current) return
-    sheetRef.current?.close()
+    if (!closingRef.current) {
+      closingRef.current = true
+      setClosing(true)
+      notifyClose()
+      sheetRef.current?.close()
+    }
     clearTimer()
     timerRef.current = setTimeout(finishClose, SHEET_CLOSE_SAFETY_MS)
-  }, [clearTimer, finishClose])
+  }, [clearTimer, finishClose, notifyClose])
+
+  const mountFresh = useCallback(() => {
+    clearTimer()
+    closedRef.current = false
+    closingRef.current = false
+    notifiedRef.current = false
+    setClosing(false)
+    generationRef.current += 1
+    setInstanceKey((key) => key + 1)
+    setMounted(true)
+  }, [clearTimer])
 
   useEffect(() => {
     if (open && !prevOpenRef.current) {
-      clearTimer()
-      closedRef.current = false
-      setInstanceKey((key) => key + 1)
-      setMounted(true)
+      mountFresh()
     } else if (!open && prevOpenRef.current) {
       requestClose()
     }
     prevOpenRef.current = open
-  }, [clearTimer, open, requestClose])
+  }, [mountFresh, open, requestClose])
 
   useEffect(() => () => clearTimer(), [clearTimer])
 
-  return { sheetRef, mounted, instanceKey, requestClose, finishClose }
+  return { sheetRef, mounted, closing, instanceKey, generationRef, requestClose, finishClose }
 }

@@ -171,6 +171,12 @@ describe('GuardToolsAndPasses', () => {
     mockServices.dailyHelp.checkInOut.mockRejectedValue(new Error('Invalid PIN'))
     const view = await renderScreen(<GuardDailyHelpPanel />)
     await waitFor(() => expect(mockServices.dailyHelp.list).toHaveBeenCalled())
+    expect(view.getByText('Scan QR or re-enter staff PIN to check out.')).toBeTruthy()
+    const emptyPin = view.getByLabelText('6-digit staff PIN')
+    const emptyFlat = Array.isArray(emptyPin.props.style)
+      ? Object.assign({}, ...emptyPin.props.style.flat(Infinity).filter(Boolean))
+      : emptyPin.props.style
+    expect(emptyFlat.letterSpacing ?? 0).toBe(0)
     await act(async () => {
       fireEvent.changeText(view.getByLabelText('6-digit staff PIN'), '123456')
     })

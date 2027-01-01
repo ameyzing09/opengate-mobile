@@ -937,6 +937,7 @@
       "segmentDailyHelp": "Daily help",
       "segmentVehicles": "Vehicles"
     },
+    "dailyHelpCheckoutHint": "Scan QR or re-enter staff PIN to check out.",
     "passes": {
       "validityH": {
         "4": "4 hours",

@@ -78,5 +78,5 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   icon: { marginRight: 8 },
-  input: { flex: 1, fontSize: 15, paddingVertical: 4 },
+  input: { flex: 1, fontSize: 15, paddingVertical: 4, letterSpacing: 0 },
 })

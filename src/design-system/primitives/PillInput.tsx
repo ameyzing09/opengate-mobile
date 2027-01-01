@@ -14,6 +14,7 @@ type Props = {
   secureTextEntry?: boolean
   accessibilityLabel: string
   trailing?: ReactNode
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters'
 }
 
 export function PillInput({
@@ -26,6 +27,7 @@ export function PillInput({
   secureTextEntry = false,
   accessibilityLabel,
   trailing,
+  autoCapitalize,
 }: Props) {
   const { tokens } = useTheme()
   const [focused, setFocused] = useState(false)
@@ -62,6 +64,7 @@ export function PillInput({
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         secureTextEntry={secureTextEntry}
+        autoCapitalize={autoCapitalize}
         style={[
           styles.input,
           {
@@ -88,5 +91,6 @@ const styles = StyleSheet.create({
     flex: 1,
     fontSize: 15,
     paddingVertical: 4,
+    letterSpacing: 0,
   },
 })

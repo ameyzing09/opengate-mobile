@@ -937,6 +937,7 @@
       "segmentDailyHelp": "दैनिक मदत",
       "segmentVehicles": "वाहने"
     },
+    "dailyHelpCheckoutHint": "चेक आउटसाठी QR स्कॅन करा किंवा स्टाफ PIN पुन्हा टाका.",
     "passes": {
       "validityH": {
         "4": "४ तास",
