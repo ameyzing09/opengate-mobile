@@ -2,6 +2,7 @@ import { photoUploadResponseSchema } from '@/core/api/gateSchemas'
 import type { IAuthSessionStore } from '@/core/interfaces/IAuthSessionStore'
 import type { IHttpClient } from '@/core/interfaces/IHttpClient'
 import type { IPhotoCompressionService } from '@/core/interfaces/IPhotoCompressionService'
+import { appendUploadFile } from '@/core/http/appendUploadFile'
 import { joinUrl } from '@/core/http/urlUtils'
 
 export async function uploadGateEntryPhoto(
@@ -11,11 +12,7 @@ export async function uploadGateEntryPhoto(
 ): Promise<string> {
   const part = await photoCompression.compressImageForUpload(photoUri)
   const form = new FormData()
-  form.append('file', {
-    uri: part.uri,
-    name: part.name,
-    type: part.type,
-  } as unknown as Blob)
+  appendUploadFile(form, part)
   const raw = await http.request<unknown>('/api/v1/gate/photos', {
     method: 'POST',
     bodyForm: form,

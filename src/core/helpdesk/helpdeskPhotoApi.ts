@@ -1,4 +1,5 @@
 import { helpdeskPhotoUploadSchema } from '@/core/helpdesk/helpdeskSchemas'
+import { appendUploadFile } from '@/core/http/appendUploadFile'
 import { joinUrl } from '@/core/http/urlUtils'
 import type { IAuthSessionStore } from '@/core/interfaces/IAuthSessionStore'
 import type { IHttpClient } from '@/core/interfaces/IHttpClient'
@@ -16,11 +17,7 @@ export async function uploadHelpdeskPhoto(
 ): Promise<string> {
   const part = await photoCompression.compressImageForUpload(photoUri)
   const form = new FormData()
-  form.append('file', {
-    uri: part.uri,
-    name: part.name,
-    type: part.type,
-  } as unknown as Blob)
+  appendUploadFile(form, part)
   const raw = await http.request<unknown>('/api/v1/helpdesk/photos', {
     method: 'POST',
     bodyForm: form,

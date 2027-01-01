@@ -71,6 +71,52 @@ export function timeoutApiError(): ApiRequestError {
   return new ApiRequestError('Request timed out — try again.', null, 'TIMEOUT')
 }
 
+export function fetchFailureError(error: unknown): ApiRequestError {
+  if (isTimeoutFetchFailure(error)) {
+    return timeoutApiError()
+  }
+  if (isOfflineFetchFailure(error)) {
+    return offlineApiError()
+  }
+  return new ApiRequestError('Request failed — try again.', null)
+}
+
+function fetchFailureMessage(error: unknown): string {
+  if (!(error instanceof Error)) {
+    return ''
+  }
+  const cause = error.cause instanceof Error ? error.cause.message : ''
+  return `${error.message} ${cause}`.toLowerCase()
+}
+
+function isTimeoutFetchFailure(error: unknown): boolean {
+  if (error instanceof Error && error.name === 'AbortError') {
+    return true
+  }
+  return fetchFailureMessage(error).includes('aborted')
+}
+
+function isOfflineFetchFailure(error: unknown): boolean {
+  const message = fetchFailureMessage(error)
+  if (
+    message.includes('formdata') ||
+    message.includes('blob') ||
+    message.includes('bodyinit')
+  ) {
+    return false
+  }
+  if (!(error instanceof Error)) {
+    return true
+  }
+  return (
+    error.name === 'FetchError' ||
+    message.startsWith('fetch failed:') ||
+    message.includes('network request failed') ||
+    message.includes('failed to fetch') ||
+    message.includes('network error')
+  )
+}
+
 export function getApiErrorMessage(error: unknown): string {
   if (error instanceof ApiRequestError) {
     return error.message

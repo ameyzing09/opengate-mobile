@@ -154,4 +154,30 @@ describe('ApiClient', () => {
       abortClient.request('/api/v1/auth/me', { timeoutMs: 5 }),
     ).rejects.toThrow('timed out')
   })
+
+  it('does not label a FormData serialization failure as offline', async () => {
+    global.fetch = jest.fn().mockRejectedValue(new Error('Unsupported FormDataPart implementation')) as unknown as typeof fetch
+    const client = new ApiClient({ sessionStore: createSessionStore(), networkMonitor: onlineMonitor })
+    await expect(client.request('/api/v1/helpdesk/photos', { method: 'POST' })).rejects.toThrow(
+      'Request failed',
+    )
+    await expect(client.request('/api/v1/helpdesk/photos', { method: 'POST' })).rejects.not.toThrow(
+      'offline',
+    )
+
+    global.fetch = jest
+      .fn()
+      .mockRejectedValue(new Error('fetch failed: Unsupported FormDataPart implementation')) as unknown as typeof fetch
+    await expect(client.request('/api/v1/helpdesk/photos', { method: 'POST' })).rejects.not.toThrow(
+      'offline',
+    )
+
+    global.fetch = jest
+      .fn()
+      .mockRejectedValue(new Error('fetch failed: Network request failed')) as unknown as typeof fetch
+    await expect(client.request('/api/v1/helpdesk/photos', { method: 'POST' })).rejects.toThrow(
+      'offline',
+    )
+  })
 })
+

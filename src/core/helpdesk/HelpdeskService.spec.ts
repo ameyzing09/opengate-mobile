@@ -1,5 +1,6 @@
 import { HelpdeskService } from '@/core/helpdesk/HelpdeskService'
 import { ApiRequestError } from '@/core/http/apiErrorMessage'
+import { seedUploadFile } from '@/core/http/seedUploadFile.fixture'
 import type { IAuthenticatedMediaCache } from '@/core/interfaces/IAuthenticatedMediaCache'
 import type { IAuthSessionStore } from '@/core/interfaces/IAuthSessionStore'
 import type { IHttpClient } from '@/core/interfaces/IHttpClient'
@@ -29,11 +30,7 @@ const ticket = {
 }
 
 const compression: IPhotoCompressionService = {
-  compressImageForUpload: jest.fn().mockResolvedValue({
-    uri: 'file:///compressed.jpg',
-    name: 'helpdesk.jpg',
-    type: 'image/jpeg',
-  }),
+  compressImageForUpload: jest.fn(),
 }
 
 const sessionStore = {
@@ -57,6 +54,15 @@ function build(http: IHttpClient): HelpdeskService {
 }
 
 describe('HelpdeskService', () => {
+  beforeEach(async () => {
+    const uri = await seedUploadFile('compressed.jpg')
+    ;(compression.compressImageForUpload as jest.Mock).mockResolvedValue({
+      uri,
+      name: 'helpdesk.jpg',
+      type: 'image/jpeg',
+    })
+  })
+
   it('parses tickets from the wrappedListSchema envelope', async () => {
     const http: IHttpClient = {
       request: jest.fn().mockResolvedValue({ data: [ticket], version: '0.5.0' }),

@@ -3,9 +3,9 @@ import type { HttpRequestOptions, IHttpClient } from '@/core/interfaces/IHttpCli
 import type { INetworkMonitor } from '@/core/interfaces/INetworkMonitor'
 import {
   ApiRequestError,
+  fetchFailureError,
   offlineApiError,
   parseApiErrorMessage,
-  timeoutApiError,
 } from '@/core/http/apiErrorMessage'
 import { isAuthRetryExcluded, joinUrl, normalizeBaseUrl, requiresNativeClientHeader } from '@/core/http/urlUtils'
 import { loginResponseSchema } from '@/core/api/authSchemas'
@@ -70,10 +70,7 @@ export class ApiClient implements IHttpClient {
         signal: controller.signal,
       })
     } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
-        throw timeoutApiError()
-      }
-      throw offlineApiError()
+      throw fetchFailureError(error)
     } finally {
       clearTimeout(timer)
     }
