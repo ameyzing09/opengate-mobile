@@ -51,7 +51,7 @@ export function CreateGuestPassScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView keyboardShouldPersistTaps="handled">
+        <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }}>
           <Stack gap="section">
             <PillInput
               accessibilityLabel={t('passes.guestName')}

@@ -35,11 +35,22 @@ export function ScreenShell({
 }: Props) {
   const { tokens } = useTheme()
   const insets = useSafeAreaInsets()
-  const Body = scroll ? ScrollView : View
   const accountVisible = showAccount ?? showAccountControl ?? Boolean(onAccountPress)
   const bottomPadding = footer
-    ? tokens.dockClearance + insets.bottom + 24
-    : Math.max(insets.bottom, 16)
+    ? tokens.dockClearance + insets.bottom + tokens.spaceSectionGap
+    : Math.max(insets.bottom, tokens.spaceSectionGap)
+  const contentStyle = [
+    styles.content,
+    {
+      paddingHorizontal: tokens.spaceSectionGap,
+      paddingTop: tokens.spaceChipGap,
+      paddingBottom: bottomPadding,
+      gap: tokens.spaceSectionGap,
+      maxWidth: tokens.shellMax,
+      alignSelf: 'center' as const,
+      width: '100%' as const,
+    },
+  ]
 
   const openAccount = () => {
     if (onAccountPress) {
@@ -60,7 +71,16 @@ export function ScreenShell({
           pointerEvents="none"
         />
         <SafeAreaView style={styles.safe} edges={['top', 'left', 'right']}>
-          <Text style={[styles.version, { color: tokens.textMuted, fontFamily: fontFamilies.medium }]}>
+          <Text
+            style={[
+              styles.version,
+              {
+                color: tokens.textMuted,
+                fontFamily: fontFamilies.medium,
+                marginTop: tokens.spaceChipGap / 4,
+              },
+            ]}
+          >
             v{appVersion}
           </Text>
           <ScreenShellHeader
@@ -70,21 +90,17 @@ export function ScreenShell({
             accountVisible={accountVisible}
             onAccountPress={openAccount}
           />
-          <Body
-            contentContainerStyle={[
-              styles.content,
-              {
-                paddingBottom: bottomPadding,
-                maxWidth: tokens.shellMax,
-                alignSelf: 'center',
-                width: '100%',
-              },
-            ]}
-            style={[styles.flex, !scroll ? { paddingBottom: bottomPadding } : null]}
-            keyboardShouldPersistTaps="handled"
-          >
-            {children}
-          </Body>
+          {scroll ? (
+            <ScrollView
+              contentContainerStyle={contentStyle}
+              style={styles.flex}
+              keyboardShouldPersistTaps="handled"
+            >
+              {children}
+            </ScrollView>
+          ) : (
+            <View style={[styles.flex, contentStyle]}>{children}</View>
+          )}
           {footer}
         </SafeAreaView>
       </View>

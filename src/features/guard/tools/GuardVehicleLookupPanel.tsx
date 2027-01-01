@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { Text, View } from 'react-native'
+import { Text } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { Vehicle } from '@/core/vehicles/vehicleSchemas'
 import { formatFlatLabel } from '@/core/gate/formatFlatLabel'
@@ -7,6 +7,7 @@ import { getApiErrorMessage } from '@/core/http/apiErrorMessage'
 import { Badge } from '@/design-system/primitives/Badge'
 import { PillInput } from '@/design-system/primitives/PillInput'
 import { SkeletonList } from '@/design-system/primitives/Skeleton'
+import { Stack } from '@/design-system/primitives/Stack'
 import { SurfaceCard } from '@/design-system/primitives/SurfaceCard'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { useDebouncedValue } from '@/features/guard/tools/useDebouncedValue'
@@ -56,8 +57,8 @@ export function GuardVehicleLookupPanel() {
   }, [debounced, runSearch])
 
   return (
-    <View style={{ gap: tokens.spaceControlGap }}>
-      <SurfaceCard>
+    <Stack gap="control">
+      <SurfaceCard style={{ overflow: 'visible' }}>
         <PillInput
           accessibilityLabel={t('vehicles.searchLabel')}
           value={query}
@@ -68,10 +69,12 @@ export function GuardVehicleLookupPanel() {
       </SurfaceCard>
       {loading ? <SkeletonList count={2} /> : null}
       {error ? (
-        <View accessibilityRole="alert">
-          <Text style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>{error}</Text>
+        <Stack gap="chip">
+          <Text accessibilityRole="alert" style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>
+            {error}
+          </Text>
           <TactileButton label={t('ux.retry')} onPress={() => void runSearch(query)} />
-        </View>
+        </Stack>
       ) : null}
       {searched && hits.length === 0 && !loading ? (
         <SurfaceCard>
@@ -80,21 +83,23 @@ export function GuardVehicleLookupPanel() {
       ) : null}
       {hits.map((row) => (
         <SurfaceCard key={row.id}>
-          <Text style={[tabularNums, { fontFamily: fontFamilies.semiBold, fontSize: 20, color: tokens.textPrimary }]}>
-            {row.displayPlate}
-          </Text>
-          <Text style={{ color: tokens.textMuted }}>{t(`vehicles.type.${row.vehicleType}`)}</Text>
-          {row.makeModel ? <Text style={{ color: tokens.textMuted }}>{row.makeModel}</Text> : null}
-          {row.stickerNumber ? (
-            <Badge label={t('vehicles.sticker', { number: row.stickerNumber })} tone="accent" />
-          ) : null}
-          {row.wing && row.flatNumber ? (
+          <Stack gap="chip">
             <Text style={[tabularNums, { fontFamily: fontFamilies.semiBold, color: tokens.textPrimary }]}>
-              {formatFlatLabel(row.wing, row.flatNumber)}
+              {row.displayPlate}
             </Text>
-          ) : null}
+            <Text style={{ color: tokens.textMuted }}>{t(`vehicles.type.${row.vehicleType}`)}</Text>
+            {row.makeModel ? <Text style={{ color: tokens.textMuted }}>{row.makeModel}</Text> : null}
+            {row.stickerNumber ? (
+              <Badge label={t('vehicles.sticker', { number: row.stickerNumber })} tone="accent" />
+            ) : null}
+            {row.wing && row.flatNumber ? (
+              <Text style={[tabularNums, { fontFamily: fontFamilies.semiBold, color: tokens.textPrimary }]}>
+                {formatFlatLabel(row.wing, row.flatNumber)}
+              </Text>
+            ) : null}
+          </Stack>
         </SurfaceCard>
       ))}
-    </View>
+    </Stack>
   )
 }

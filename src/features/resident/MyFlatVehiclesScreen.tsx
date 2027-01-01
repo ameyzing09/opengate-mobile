@@ -89,7 +89,7 @@ export function MyFlatVehiclesScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ gap: tokens.spaceSectionGap }}>
+        <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }}>
           <Stack gap="section">
             {loading ? <SkeletonList count={3} /> : null}
             {error ? (

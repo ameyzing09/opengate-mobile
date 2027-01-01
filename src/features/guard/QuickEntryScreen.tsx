@@ -22,6 +22,12 @@ export function QuickEntryScreen() {
     safeBack()
   })
   const [cameraOpen, setCameraOpen] = useState(false)
+  const wingChip = {
+    paddingHorizontal: tokens.spaceControlGap,
+    paddingVertical: tokens.spaceChipGap,
+    minHeight: tokens.touchTarget,
+    justifyContent: 'center' as const,
+  }
 
   return (
     <ScreenShell title={t('gate.quickEntry')} onBack={safeBack} scroll={false}>
@@ -29,7 +35,7 @@ export function QuickEntryScreen() {
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={{ flex: 1 }}
       >
-        <ScrollView keyboardShouldPersistTaps="handled">
+        <ScrollView keyboardShouldPersistTaps="handled" style={{ flex: 1 }}>
           <Stack gap="control">
             <EntryTypeGrid value={sheet.entryType} onChange={sheet.setEntryType} />
             {sheet.error ? (
@@ -40,17 +46,21 @@ export function QuickEntryScreen() {
                 {sheet.error}
               </Text>
             ) : null}
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.wings}>
-              <Pressable onPress={() => sheet.setWing(undefined)} style={styles.wingChip}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: tokens.spaceChipGap }}
+            >
+              <Pressable onPress={() => sheet.setWing(undefined)} style={wingChip}>
                 <Text style={{ fontFamily: fontFamilies.medium }}>{t('gate.allWings')}</Text>
               </Pressable>
               {sheet.wings.map((w) => (
-                <Pressable key={w} onPress={() => sheet.setWing(w)} style={styles.wingChip}>
+                <Pressable key={w} onPress={() => sheet.setWing(w)} style={wingChip}>
                   <Text style={{ fontFamily: fontFamilies.medium }}>{w}</Text>
                 </Pressable>
               ))}
             </ScrollView>
-            <View style={styles.flatGrid}>
+            <View style={[styles.flatGrid, { gap: tokens.spaceChipGap }]}>
               {sheet.visibleFlats.map((item) => {
                 const label = formatFlatLabel(item.wing, item.flatNumber)
                 const selected = sheet.flat?.flatId === item.flatId
@@ -63,6 +73,9 @@ export function QuickEntryScreen() {
                       {
                         borderColor: selected ? tokens.accent : tokens.borderSubtle,
                         minHeight: tokens.touchTarget,
+                        paddingHorizontal: tokens.spaceControlGap,
+                        paddingVertical: tokens.spaceChipGap,
+                        borderRadius: tokens.radiusCard,
                       },
                     ]}
                   >
@@ -108,8 +121,6 @@ export function QuickEntryScreen() {
 }
 
 const styles = StyleSheet.create({
-  wings: { gap: 8, paddingVertical: 4 },
-  wingChip: { paddingHorizontal: 12, paddingVertical: 8 },
-  flatGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  flatChip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
+  flatGrid: { flexDirection: 'row', flexWrap: 'wrap' },
+  flatChip: { borderWidth: 1, justifyContent: 'center' },
 })

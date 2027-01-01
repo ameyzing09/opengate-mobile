@@ -36,14 +36,24 @@ export function ScreenShellHeader({
   const onRight = (e: LayoutChangeEvent) => setRightW(e.nativeEvent.layout.width)
 
   return (
-    <View style={styles.headerRow} onLayout={onHeader}>
+    <View
+      style={[
+        styles.headerRow,
+        {
+          paddingHorizontal: tokens.spaceControlGap,
+          paddingVertical: tokens.spaceChipGap,
+          minHeight: tokens.touchTarget,
+        },
+      ]}
+      onLayout={onHeader}
+    >
       <View onLayout={onLeft} style={styles.headerSide}>
         {onBack ? (
           <IconTapButton accessibilityLabel={t('flatKyc.back')} onPress={onBack}>
             <ChevronLeft size={22} color={tokens.textPrimary} />
           </IconTapButton>
         ) : (
-          <View style={styles.backSpacer} />
+          <View style={{ width: tokens.touchTarget }} />
         )}
       </View>
       {title ? (
@@ -59,7 +69,10 @@ export function ScreenShellHeader({
           </Text>
         </View>
       ) : null}
-      <View onLayout={onRight} style={styles.headerEnd}>
+      <View
+        onLayout={onRight}
+        style={[styles.headerEnd, { gap: tokens.spaceChipGap, minWidth: tokens.touchTarget }]}
+      >
         {headerAction}
         {accountVisible ? (
           <IconTapButton

@@ -14,7 +14,7 @@ export function PhotoPreviewRow({ photoUri, onCapturePhoto, onRemovePhoto }: Pro
   const { tokens } = useTheme()
 
   return (
-    <View style={styles.wrap}>
+    <View style={{ gap: tokens.spaceChipGap }}>
       <Image
         testID="gate-photo-preview"
         accessibilityIgnoresInvertColors
@@ -25,7 +25,7 @@ export function PhotoPreviewRow({ photoUri, onCapturePhoto, onRemovePhoto }: Pro
           { borderRadius: tokens.radiusCard, borderColor: tokens.borderSubtle },
         ]}
       />
-      <View style={styles.actions}>
+      <View style={[styles.actions, { gap: tokens.spaceChipGap }]}>
         <TactileButton label={t('gate.retakePhoto')} onPress={onCapturePhoto} />
         <TactileButton variant="ghost" label={t('gate.removePhoto')} onPress={onRemovePhoto} />
       </View>
@@ -34,11 +34,10 @@ export function PhotoPreviewRow({ photoUri, onCapturePhoto, onRemovePhoto }: Pro
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: 10 },
   thumb: {
     width: '100%',
     height: 160,
     borderWidth: StyleSheet.hairlineWidth,
   },
-  actions: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  actions: { flexDirection: 'row', flexWrap: 'wrap' },
 })

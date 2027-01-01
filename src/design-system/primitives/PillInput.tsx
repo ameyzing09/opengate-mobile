@@ -31,7 +31,7 @@ export function PillInput({
 }: Props) {
   const { tokens } = useTheme()
   const [focused, setFocused] = useState(false)
-  const radius = multiline ? 22 : 9999
+  const radius = multiline ? tokens.radiusCard : tokens.radiusControl
 
   return (
     <View
@@ -40,7 +40,8 @@ export function PillInput({
         {
           minHeight: tokens.touchTarget,
           borderRadius: radius,
-          paddingVertical: multiline ? 8 : 0,
+          paddingHorizontal: tokens.spaceSectionGap,
+          paddingVertical: multiline ? tokens.spaceChipGap : 0,
           backgroundColor: tokens.bgInput,
           borderColor: invalid
             ? tokens.danger
@@ -51,7 +52,7 @@ export function PillInput({
       ]}
     >
       {Icon ? (
-        <View style={styles.icon}>
+        <View style={{ marginRight: tokens.spaceChipGap }}>
           <Icon size={18} color={tokens.textMuted} />
         </View>
       ) : null}
@@ -66,14 +67,15 @@ export function PillInput({
         onBlur={() => setFocused(false)}
         secureTextEntry={secureTextEntry}
         autoCapitalize={autoCapitalize}
+        textAlignVertical={multiline ? 'top' : 'center'}
         style={[
           styles.input,
           {
             color: tokens.textPrimary,
             fontFamily: fontFamilies.regular,
             letterSpacing: secureTextEntry ? undefined : 0,
-            minHeight: multiline ? undefined : tokens.touchTarget,
-            paddingVertical: multiline ? 4 : 0,
+            paddingVertical: multiline ? tokens.spaceChipGap / 2 : 0,
+            alignSelf: multiline ? 'auto' : 'stretch',
           },
         ]}
       />
@@ -87,11 +89,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    paddingHorizontal: 14,
   },
-  icon: { marginRight: 8 },
   input: {
     flex: 1,
     fontSize: 15,
+    includeFontPadding: false,
   },
 })

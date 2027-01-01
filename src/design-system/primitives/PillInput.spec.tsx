@@ -145,11 +145,14 @@ describe('PillInput letter spacing', () => {
     const plainField = StyleSheet.flatten(plainInput.props.style) as {
       paddingVertical?: number
       minHeight?: number
+      alignSelf?: string
     }
     expect(plainWrap.paddingVertical).toBe(0)
     expect(plainWrap.minHeight).toBe(44)
     expect(plainField.paddingVertical).toBe(0)
-    expect(plainField.minHeight).toBe(44)
+    expect(plainField.minHeight).toBeUndefined()
+    expect(plainField.alignSelf).toBe('stretch')
+    expect(plainInput.props.textAlignVertical).toBe('center')
 
     const withTrailing = await render(
       <ThemeProvider>
