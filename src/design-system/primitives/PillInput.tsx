@@ -14,6 +14,7 @@ type Props = {
   secureTextEntry?: boolean
   accessibilityLabel: string
   trailing?: ReactNode
+  autoCapitalize?: 'none' | 'sentences' | 'words' | 'characters'
 }
 
 export function PillInput({
@@ -26,10 +27,11 @@ export function PillInput({
   secureTextEntry = false,
   accessibilityLabel,
   trailing,
+  autoCapitalize,
 }: Props) {
   const { tokens } = useTheme()
   const [focused, setFocused] = useState(false)
-  const radius = multiline ? 22 : 9999
+  const radius = multiline ? tokens.radiusCard : tokens.radiusControl
 
   return (
     <View
@@ -38,6 +40,8 @@ export function PillInput({
         {
           minHeight: tokens.touchTarget,
           borderRadius: radius,
+          paddingHorizontal: tokens.spaceSectionGap,
+          paddingVertical: tokens.spaceChipGap,
           backgroundColor: tokens.bgInput,
           borderColor: invalid
             ? tokens.danger
@@ -48,7 +52,7 @@ export function PillInput({
       ]}
     >
       {Icon ? (
-        <View style={styles.icon}>
+        <View style={{ marginRight: tokens.spaceChipGap }}>
           <Icon size={18} color={tokens.textMuted} />
         </View>
       ) : null}
@@ -62,11 +66,15 @@ export function PillInput({
         onFocus={() => setFocused(true)}
         onBlur={() => setFocused(false)}
         secureTextEntry={secureTextEntry}
+        autoCapitalize={autoCapitalize}
+        textAlignVertical={multiline ? 'top' : 'center'}
         style={[
           styles.input,
           {
             color: tokens.textPrimary,
             fontFamily: fontFamilies.regular,
+            letterSpacing: secureTextEntry ? undefined : 0,
+            minHeight: multiline ? undefined : tokens.touchTarget,
           },
         ]}
       />
@@ -80,13 +88,10 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     borderWidth: 1.5,
-    paddingHorizontal: 14,
-    paddingVertical: 8,
+    overflow: 'visible',
   },
-  icon: { marginRight: 8 },
   input: {
     flex: 1,
     fontSize: 15,
-    paddingVertical: 4,
   },
 })

@@ -1,5 +1,5 @@
 ---
-description: Native UI, motion, sheets, and safe areas
+description: Native UI, motion, screens, modals, and safe areas
 globs: ["src/design-system/**/*", "src/features/**/*.tsx"]
 alwaysApply: false
 ---
@@ -9,6 +9,10 @@ alwaysApply: false
 - Phone-first **360dp** portrait for Residents and Guards (no tablet-only Guard layouts); scale cleanly to 600dp+ tablets.
 - Min touch target **`tokens.touchTarget` (44×44)**. Use Reanimated **transform/opacity** on the UI thread only.
 - Springs from `@/design-system/motion.ts` (`SPRINGS.snappy`, `SPRINGS.sheet`, `SPRINGS.checkDraw`).
-- Use `expo-haptics` on meaningful taps; `@gorhom/bottom-sheet` with pinned header, scroll body, safe-area footer, keyboard avoidance.
+- Use `expo-haptics` on meaningful taps.
+- **Ban** `@gorhom/bottom-sheet` and swipe-away bottom sheets across the entire app.
+- Forms and settings MUST use dedicated Expo Router screens (`ScreenShell` + `onBack` + `KeyboardAvoidingView`) so stray taps or scrolls can never dismiss half-filled forms.
+- Read-only media/QR previews and camera scanners MUST use native `<Modal presentationStyle="fullScreen">` with an explicit `×` Close button (`>= 44×44`) and `useSafeAreaInsets()`. Zero swipe-to-dismiss.
 - Respect `SafeAreaView` and `dockClearance` above tab bars and FABs.
 - Every floating toast/banner overlay MUST offset vertically with `useSafeAreaInsets().top` plus token spacing (never hardcoded `top` pixel constants).
+- Always key stateful or animated item views and action controls by stable entity `id` (`key={item.id}`, never array index); scope per-item loading/success state by `itemId` so shifting lists never leak state onto the next row.

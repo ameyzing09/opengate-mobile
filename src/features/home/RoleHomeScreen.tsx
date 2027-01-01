@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useServices } from '@/providers/ServicesProvider'
 import type { UserRole } from '@/core/domain/roles'
@@ -15,14 +14,11 @@ type Props = {
 }
 
 export function RoleHomeScreen({ role: _role, titleKey }: Props) {
-  const router = useRouter()
   const { t } = useTranslation()
   const { tokens } = useTheme()
-  const { auth, sessionStore, push, offlineStore } = useServices()
+  const { auth, sessionStore, push } = useServices()
   const [societyName, setSocietyName] = useState('')
   const [pushStatus, setPushStatus] = useState<'enabled' | 'denied' | 'unavailable'>('unavailable')
-  const [accountOpen, setAccountOpen] = useState(false)
-  const [unsynced, setUnsynced] = useState(0)
   const user = auth.getSessionUser()
 
   useEffect(() => {
@@ -30,8 +26,7 @@ export function RoleHomeScreen({ role: _role, titleKey }: Props) {
       if (config) setSocietyName(config.societyName)
     })
     void push.getPushPermissionSummary().then(setPushStatus)
-    void offlineStore.countPending().then(setUnsynced)
-  }, [offlineStore, push, sessionStore])
+  }, [push, sessionStore])
 
   const pushLabel =
     pushStatus === 'enabled'
@@ -41,19 +36,7 @@ export function RoleHomeScreen({ role: _role, titleKey }: Props) {
         : t('mobile.home.pushUnavailable')
 
   return (
-    <ScreenShell
-      title={t(titleKey)}
-      showAccountControl
-      accountSheetOpen={accountOpen}
-      onAccountSheetOpenChange={setAccountOpen}
-      accountUnsyncedCount={unsynced}
-      onSignOut={() => {
-        void auth.logout().then(() => {
-          setAccountOpen(false)
-          router.replace('/login')
-        })
-      }}
-    >
+    <ScreenShell title={t(titleKey)} showAccount>
       <View style={[styles.card, { backgroundColor: tokens.bgSurface, borderColor: tokens.borderSubtle }]}>
         <Text style={[styles.label, { color: tokens.textMuted, fontFamily: fontFamilies.medium }]}>
           {t('mobile.home.society')}

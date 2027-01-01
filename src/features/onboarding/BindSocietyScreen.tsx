@@ -9,7 +9,7 @@ import { parseOnboardingQr } from '@/core/onboarding/onboardingQrParser'
 import { ScreenShell } from '@/design-system/primitives/ScreenShell'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { PillInput } from '@/design-system/primitives/PillInput'
-import { QrScannerSheet } from '@/features/onboarding/QrScannerSheet'
+import { QrScannerModal } from '@/features/auth/QrScannerModal'
 import {
   activationParamsFromFlatQr,
   persistSocietyBinding,
@@ -87,10 +87,7 @@ export function BindSocietyScreen() {
   }
 
   return (
-    <ScreenShell
-      title={t('mobile.bind.title')}
-      sheets={<QrScannerSheet open={sheetOpen} onClose={() => setSheetOpen(false)} onScan={onScan} />}
-    >
+    <ScreenShell title={t('mobile.bind.title')}>
       <Text style={[styles.subtitle, { color: tokens.textMuted, fontFamily: fontFamilies.regular }]}>
         {t('mobile.bind.subtitle')}
       </Text>
@@ -124,6 +121,7 @@ export function BindSocietyScreen() {
           </Pressable>
         </Link>
       ) : null}
+      <QrScannerModal open={sheetOpen} onClose={() => setSheetOpen(false)} onScan={onScan} />
     </ScreenShell>
   )
 }

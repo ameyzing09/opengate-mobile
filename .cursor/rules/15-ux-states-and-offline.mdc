@@ -8,5 +8,5 @@ alwaysApply: false
 
 - Every async surface: **Loading / Error / Empty / Success**; no silent `catch`.
 - Exclude `/auth/login` and `/auth/refresh` from automatic 401 retry. Defensive API error parsing.
-- Guard offline queue in `expo-sqlite` with UUIDv4 `clientIdempotencyKey` → `sync-batch`; show unsynced count in `AccountSheet`.
+- Guard offline queue in `expo-sqlite` with UUIDv4 `clientIdempotencyKey` → `sync-batch`; show unsynced count on the Account screen.
 - Loading via `AppLoadingScreen` or skeletons; errors with retry and human copy.

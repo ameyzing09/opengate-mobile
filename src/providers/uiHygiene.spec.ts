@@ -1,0 +1,100 @@
+import fs from 'node:fs'
+import path from 'node:path'
+
+const ROOT = path.join(__dirname, '../..')
+const SRC = path.join(ROOT, 'src')
+const APP = path.join(ROOT, 'app')
+
+function walkFiles(dir: string): string[] {
+  const out: string[] = []
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    const full = path.join(dir, entry.name)
+    if (entry.isDirectory()) {
+      out.push(...walkFiles(full))
+      continue
+    }
+    if (!/\.(tsx?|jsx?)$/.test(entry.name)) continue
+    out.push(full)
+  }
+  return out.sort()
+}
+
+const srcFiles = walkFiles(SRC)
+const appFiles = walkFiles(APP)
+const codeFiles = [...srcFiles, ...appFiles]
+
+function isTestFile(file: string): boolean {
+  return /\.(spec|test)\.(tsx?|jsx?)$/.test(file)
+}
+
+function relSrc(file: string): string {
+  return path.relative(SRC, file).replace(/\\/g, '/')
+}
+
+function relRoot(file: string): string {
+  return path.relative(ROOT, file).replace(/\\/g, '/')
+}
+
+function featuresRel(file: string): string | null {
+  const r = relSrc(file)
+  return r.startsWith('features/') ? r : null
+}
+
+describe('UI hygiene (screens, tokens, zero bottom sheets)', () => {
+  it('has zero banned sheet-library references in package.json, app, or src', () => {
+    const banned = ['@gorhom', 'bottom-sheet'].join('/')
+    const pkg = fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')
+    expect(pkg.includes(banned)).toBe(false)
+    const violations: string[] = []
+    for (const file of codeFiles) {
+      const text = fs.readFileSync(file, 'utf8')
+      if (text.includes(banned)) {
+        violations.push(relRoot(file))
+      }
+    }
+    expect(violations).toEqual([])
+  })
+
+  it('has zero *Sheet.tsx files under src', () => {
+    const sheets = srcFiles.filter((file) => /Sheet\.tsx$/.test(file)).map(relSrc)
+    expect(sheets).toEqual([])
+  })
+
+  it('features avoid raw hex color literals', () => {
+    const violations: string[] = []
+    const hex = /#[0-9a-fA-F]{3,8}\b/
+    for (const file of srcFiles) {
+      const featurePath = featuresRel(file)
+      if (!featurePath || isTestFile(file)) continue
+      const text = fs.readFileSync(file, 'utf8')
+      if (hex.test(text)) violations.push(featurePath)
+    }
+    expect(violations).toEqual([])
+  })
+
+  it('source and app avoid any-casts and lint suppression without linked rationale', () => {
+    const violations: string[] = []
+    const banned = /: any\b|as any\b|@ts-ignore|@ts-expect-error|eslint-disable/
+    for (const file of codeFiles) {
+      if (isTestFile(file)) continue
+      const text = fs.readFileSync(file, 'utf8')
+      if (banned.test(text)) violations.push(relRoot(file))
+    }
+    expect(violations).toEqual([])
+  })
+
+  it('respects file line limits in primitives, core, and features', () => {
+    const violations: string[] = []
+    for (const file of srcFiles) {
+      if (isTestFile(file)) continue
+      const r = relSrc(file)
+      const lines = fs.readFileSync(file, 'utf8').split(/\n/).length
+      if (r.startsWith('design-system/primitives/') && lines > 150) {
+        violations.push(`${r}: ${lines} lines (max 150)`)
+      } else if ((r.startsWith('core/') || r.startsWith('features/')) && lines > 200) {
+        violations.push(`${r}: ${lines} lines (max 200)`)
+      }
+    }
+    expect(violations).toEqual([])
+  })
+})

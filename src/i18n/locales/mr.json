@@ -81,6 +81,7 @@
   "gate": {
     "feedEmpty": "अद्याप नोंदी नाहीत. + टॅप करून प्रवेश नोंदवा.",
     "quickEntryTitle": "जलद प्रवेश",
+    "quickEntry": "जलद प्रवेश",
     "allWings": "सर्व",
     "wing": "विंग",
     "flat": "फ्लॅट",
@@ -151,6 +152,7 @@
     "addAction": "वाहन जतन करा",
     "remove": "काढा",
     "myFlatTitle": "माझ्या फ्लॅटची वाहने",
+    "myFlat": "माझ्या फ्लॅटची वाहने",
     "myFlatCta": "माझ्या फ्लॅटची वाहने",
     "myFlatEmpty": "तुमच्या फ्लॅटसाठी अद्याप वाहन नोंदलेले नाही.",
     "registerCommittee": "वाहन नोंदवा",
@@ -407,6 +409,9 @@
     "revokeConfirm": "हा अतिथी पास रद्द करायचा?",
     "revokeFailed": "पास रद्द होऊ शकला नाही.",
     "qrLabel": "अतिथी पास QR कोड",
+    "qrSheetTitle": "अतिथी पास QR",
+    "shareQr": "QR पास शेअर करा",
+    "shareText": "मजकूर शेअर करा",
     "status": {
       "UPCOMING": "येणार",
       "ACTIVE": "सक्रिय",
@@ -866,7 +871,7 @@
       "searchLabel": "शोध डेमो",
       "searchPlaceholder": "फ्लॅट किंवा भेट देणारा",
       "sheetDone": "पूर्ण",
-      "openAccount": "खाते पटल उघडा"
+      "openAccount": "खाते उघडा"
     },
     "bind": {
       "title": "तुमची सोसायटी जोडा",
@@ -928,7 +933,26 @@
     },
     "guard": {
       "retries": "पुन्हा प्रयत्न: {{count}}",
-      "toolsSlice2": "स्लाइस 2 मध्ये अतिथी OTP, डेली हेल्प आणि वाहन साधने येतील."
+      "toolsSlice2": "स्लाइस 2 मध्ये अतिथी OTP, डेली हेल्प आणि वाहन साधने येतील.",
+      "scanQr": "QR स्कॅन करा",
+      "segmentOtp": "अतिथी OTP",
+      "segmentDailyHelp": "दैनिक मदत",
+      "segmentVehicles": "वाहने"
+    },
+    "dailyHelpCheckoutHint": "चेक आउटसाठी QR स्कॅन करा किंवा स्टाफ PIN पुन्हा टाका.",
+    "passes": {
+      "validityH": {
+        "4": "४ तास",
+        "12": "१२ तास",
+        "24": "२४ तास",
+        "48": "४८ तास"
+      },
+      "shareBody": "OpenGate अतिथी पास — {{guest}}\n{{society}} · फ्लॅट {{flat}}\nOTP: {{otp}}\nवैध: {{window}}"
+    },
+    "vehicles": {
+      "duplicatePlate": "हा नंबर प्लेट आधीच तुमच्या फ्लॅटसाठी नोंदवला आहे.",
+      "makeModel": "मेक आणि मॉडेल",
+      "makeModelOptional": "मेक आणि मॉडेल (ऐच्छिक)"
     },
     "resident": {
       "recentToday": "आजच्या अलीकडील नोंदी",

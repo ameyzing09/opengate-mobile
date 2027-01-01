@@ -81,6 +81,7 @@
   "gate": {
     "feedEmpty": "No entries yet. Tap + to log a visitor.",
     "quickEntryTitle": "Quick entry",
+    "quickEntry": "Quick entry",
     "allWings": "All",
     "wing": "Wing",
     "flat": "Flat",
@@ -151,6 +152,7 @@
     "addAction": "Save vehicle",
     "remove": "Remove",
     "myFlatTitle": "My flat vehicles",
+    "myFlat": "My flat vehicles",
     "myFlatCta": "My flat vehicles",
     "myFlatEmpty": "No vehicles registered for your flat yet.",
     "registerCommittee": "Register vehicle",
@@ -407,6 +409,9 @@
     "revokeConfirm": "Revoke this guest pass?",
     "revokeFailed": "Could not revoke the pass.",
     "qrLabel": "Guest pass QR code",
+    "qrSheetTitle": "Guest pass QR",
+    "shareQr": "Share QR pass",
+    "shareText": "Share text",
     "status": {
       "UPCOMING": "Upcoming",
       "ACTIVE": "Active",
@@ -866,7 +871,7 @@
       "searchLabel": "Search demo",
       "searchPlaceholder": "Flat or visitor",
       "sheetDone": "Done",
-      "openAccount": "Open account sheet"
+      "openAccount": "Open account"
     },
     "bind": {
       "title": "Connect your society",
@@ -928,7 +933,26 @@
     },
     "guard": {
       "retries": "Retries: {{count}}",
-      "toolsSlice2": "Slice 2 adds Guest OTP, Daily Help, and Vehicle tools here."
+      "toolsSlice2": "Slice 2 adds Guest OTP, Daily Help, and Vehicle tools here.",
+      "scanQr": "Scan QR",
+      "segmentOtp": "Guest OTP",
+      "segmentDailyHelp": "Daily help",
+      "segmentVehicles": "Vehicles"
+    },
+    "dailyHelpCheckoutHint": "Scan QR or re-enter staff PIN to check out.",
+    "passes": {
+      "validityH": {
+        "4": "4 hours",
+        "12": "12 hours",
+        "24": "24 hours",
+        "48": "48 hours"
+      },
+      "shareBody": "OpenGate guest pass for {{guest}}\n{{society}} · Flat {{flat}}\nOTP: {{otp}}\nValid: {{window}}"
+    },
+    "vehicles": {
+      "duplicatePlate": "This plate is already registered for your flat.",
+      "makeModel": "Make & model",
+      "makeModelOptional": "Make & model (optional)"
     },
     "resident": {
       "recentToday": "Recent entries today",

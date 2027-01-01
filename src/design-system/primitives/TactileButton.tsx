@@ -42,6 +42,8 @@ export function TactileButton({
         styles.base,
         {
           minHeight: tokens.touchTarget,
+          borderRadius: tokens.radiusControl,
+          paddingHorizontal: tokens.spaceSectionGap,
           backgroundColor: isPrimary ? tokens.accent : tokens.bgControl,
           borderColor: tokens.borderSubtle,
           opacity: busy ? 0.5 : 1,
@@ -52,7 +54,7 @@ export function TactileButton({
       {loading ? (
         <ActivityIndicator color={isPrimary ? tokens.textOnAccent : tokens.accent} />
       ) : (
-        <View style={styles.row}>
+        <View style={[styles.row, { gap: tokens.spaceChipGap }]}>
           {icon}
           <Text
             style={[
@@ -70,16 +72,13 @@ export function TactileButton({
 
 const styles = StyleSheet.create({
   base: {
-    borderRadius: 9999,
     borderWidth: StyleSheet.hairlineWidth,
-    paddingHorizontal: 18,
     alignItems: 'center',
     justifyContent: 'center',
   },
   row: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
   },
   label: {
     fontFamily: fontFamilies.semiBold,

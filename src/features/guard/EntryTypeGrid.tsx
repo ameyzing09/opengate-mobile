@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import type { QuickEntryType } from '@/features/guard/useQuickEntrySheet'
+import type { QuickEntryType } from '@/features/guard/useQuickEntry'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 
@@ -16,7 +16,7 @@ export function EntryTypeGrid({ value, onChange }: Props) {
   const { tokens } = useTheme()
 
   return (
-    <View style={styles.grid}>
+    <View style={[styles.grid, { gap: tokens.spaceChipGap }]}>
       {TYPES.map((type) => {
         const selected = value === type
         const danger = type === 'CHILD_EXIT'
@@ -34,6 +34,9 @@ export function EntryTypeGrid({ value, onChange }: Props) {
                 minHeight: tokens.touchTarget,
                 borderColor: accent,
                 backgroundColor: selected ? tokens.bgInput : tokens.bgSheet,
+                paddingHorizontal: tokens.spaceChipGap,
+                paddingVertical: tokens.spaceChipGap,
+                borderRadius: tokens.radiusCard,
               },
             ]}
           >
@@ -54,15 +57,11 @@ const styles = StyleSheet.create({
   grid: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
   },
   cell: {
     width: '48%',
     flexGrow: 1,
     flexBasis: '46%',
-    paddingHorizontal: 10,
-    paddingVertical: 10,
-    borderRadius: 14,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',

@@ -11,8 +11,26 @@ jest.mock('expo-router', () => ({
   Redirect: () => null,
   Stack: () => null,
   Link: ({ children }: { children?: React.ReactNode }) => children,
-  useRouter: () => ({ replace: jest.fn(), push: jest.fn() }),
+  router: {
+    replace: jest.fn(),
+    push: jest.fn(),
+    back: jest.fn(),
+    canGoBack: () => true,
+    canDismiss: () => false,
+    dismissAll: jest.fn(),
+  },
+  useRouter: () => ({
+    replace: jest.fn(),
+    push: jest.fn(),
+    back: jest.fn(),
+    canGoBack: () => true,
+    canDismiss: () => false,
+    dismissAll: jest.fn(),
+  }),
   useLocalSearchParams: () => ({}),
+  useFocusEffect: (effect: () => void | (() => void)) => {
+    effect()
+  },
 }))
 
 jest.mock('expo-font', () => ({ useFonts: () => [true] as const }))
@@ -50,11 +68,6 @@ jest.mock('lucide-react-native', () => {
     {},
     { get: () => icon },
   )
-})
-
-jest.mock('@gorhom/bottom-sheet', () => {
-  const { View } = require('react-native') as typeof import('react-native')
-  return { __esModule: true, default: View, BottomSheetScrollView: View, useBottomSheetSpringConfigs: () => ({}) }
 })
 
 jest.mock('expo-camera', () => {
@@ -113,7 +126,11 @@ const mockServices: AppServices = {
   networkMonitor: { isOnline: jest.fn(), subscribe: jest.fn() },
   photoCompression: { compressImageForUpload: jest.fn() },
   mediaCache: { resolveAuthenticatedUri: jest.fn(), evict: jest.fn(), clearAll: jest.fn() },
-  flatDirectory: { refreshDirectory: jest.fn(), listCachedFlats: jest.fn(), listWings: jest.fn() },
+  flatDirectory: {
+    refreshDirectory: jest.fn().mockResolvedValue([]),
+    listCachedFlats: jest.fn().mockResolvedValue([]),
+    listWings: jest.fn().mockResolvedValue([]),
+  },
   gate: {
     listEntries: jest.fn().mockResolvedValue([]),
     listPendingForResident: jest.fn().mockResolvedValue([]),
@@ -129,6 +146,14 @@ const mockServices: AppServices = {
     setHandlers: jest.fn(),
     connect: jest.fn(),
     disconnect: jest.fn(),
+  },
+  guestPasses: { list: jest.fn(), create: jest.fn(), revoke: jest.fn(), verify: jest.fn() },
+  dailyHelp: { list: jest.fn(), checkInOut: jest.fn(), listMyFlatLogs: jest.fn() },
+  vehicles: {
+    search: jest.fn(),
+    listMyFlat: jest.fn().mockResolvedValue([]),
+    create: jest.fn(),
+    remove: jest.fn(),
   },
 } as unknown as AppServices
 
@@ -194,6 +219,10 @@ describe('Expo Router boot render smoke', () => {
     ['activate', '../../app/activate'],
     ['guard', '../../app/(guard)/index'],
     ['resident', '../../app/(resident)/index'],
+    ['account', '../../app/account'],
+    ['vehicles', '../../app/(resident)/vehicles'],
+    ['create-pass', '../../app/(resident)/create-pass'],
+    ['quick-entry', '../../app/(guard)/quick-entry'],
   ] as const)('mounts %s route', async (_name, modulePath) => {
     const Route = require(modulePath).default as React.ComponentType
     await act(async () => {

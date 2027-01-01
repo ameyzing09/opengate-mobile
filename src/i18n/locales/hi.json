@@ -81,6 +81,7 @@
   "gate": {
     "feedEmpty": "अभी कोई प्रवेश नहीं। + दबाकर लॉग करें।",
     "quickEntryTitle": "त्वरित प्रवेश",
+    "quickEntry": "त्वरित प्रवेश",
     "allWings": "सभी",
     "wing": "विंग",
     "flat": "फ़्लैट",
@@ -151,6 +152,7 @@
     "addAction": "वाहन सहेजें",
     "remove": "हटाएँ",
     "myFlatTitle": "मेरे फ़्लैट के वाहन",
+    "myFlat": "मेरे फ़्लैट के वाहन",
     "myFlatCta": "मेरे फ़्लैट के वाहन",
     "myFlatEmpty": "आपके फ़्लैट के लिए अभी कोई वाहन दर्ज नहीं है।",
     "registerCommittee": "वाहन दर्ज करें",
@@ -407,6 +409,9 @@
     "revokeConfirm": "यह अतिथि पास रद्द करें?",
     "revokeFailed": "पास रद्द नहीं हो सका।",
     "qrLabel": "अतिथि पास QR कोड",
+    "qrSheetTitle": "अतिथि पास QR",
+    "shareQr": "QR पास शेयर करें",
+    "shareText": "पाठ शेयर करें",
     "status": {
       "UPCOMING": "आगामी",
       "ACTIVE": "सक्रिय",
@@ -866,7 +871,7 @@
       "searchLabel": "खोज डेमो",
       "searchPlaceholder": "फ्लैट या आगंतुक",
       "sheetDone": "हो गया",
-      "openAccount": "खाता शीट खोलें"
+      "openAccount": "खाता खोलें"
     },
     "bind": {
       "title": "अपनी सोसाइटी जोड़ें",
@@ -928,16 +933,26 @@
     },
     "guard": {
       "retries": "पुनः प्रयास: {{count}}",
-      "toolsSlice2": "स्लाइस 2 में अतिथि OTP, डेली हेल्प और वाहन टूल जोड़े जाएंगे।"
+      "toolsSlice2": "स्लाइस 2 में अतिथि OTP, डेली हेल्प और वाहन टूल जोड़े जाएंगे।",
+      "scanQr": "QR स्कैन करें",
+      "segmentOtp": "अतिथि OTP",
+      "segmentDailyHelp": "दैनिक सहायता",
+      "segmentVehicles": "वाहन"
     },
-    "resident": {
-      "recentToday": "आज की हाल की प्रविष्टियाँ",
-      "communityTab": "समुदाय",
-      "sliceStub": "अगले स्लाइस में आएगा।"
+    "dailyHelpCheckoutHint": "चेक आउट के लिए QR स्कैन करें या स्टाफ PIN फिर से दर्ज करें।",
+    "passes": {
+      "validityH": {
+        "4": "4 घंटे",
+        "12": "12 घंटे",
+        "24": "24 घंटे",
+        "48": "48 घंटे"
+      },
+      "shareBody": "OpenGate अतिथि पास — {{guest}}\n{{society}} · फ्लैट {{flat}}\nOTP: {{otp}}\nमान्य: {{window}}"
     },
-    "guard": {
-      "retries": "पुनः प्रयास: {{count}}",
-      "toolsSlice2": "स्लाइस 2 में अतिथि OTP, डेली हेल्प और वाहन टूल जोड़े जाएंगे।"
+    "vehicles": {
+      "duplicatePlate": "यह प्लेट आपके फ्लैट के लिए पहले से पंजीकृत है।",
+      "makeModel": "मेक और मॉडल",
+      "makeModelOptional": "मेक और मॉडल (वैकल्पिक)"
     },
     "resident": {
       "recentToday": "आज की हाल की प्रविष्टियाँ",

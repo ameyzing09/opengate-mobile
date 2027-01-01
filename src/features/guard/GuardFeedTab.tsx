@@ -8,12 +8,12 @@ import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 
-type Props = { active: boolean }
+type Props = { active: boolean; refreshNonce?: number }
 
-export function GuardFeedTab({ active }: Props) {
+export function GuardFeedTab({ active, refreshNonce = 0 }: Props) {
   const { t } = useTranslation()
   const { tokens } = useTheme()
-  const { entries, loading, error, refresh } = useGuardLiveFeed(active)
+  const { entries, loading, error, refresh } = useGuardLiveFeed(active, refreshNonce)
   const [refreshing, setRefreshing] = useState(false)
 
   if (loading) {

@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react'
-import { View } from 'react-native'
+import { useRouter } from 'expo-router'
 import type { GateEntry } from '@/core/api/gateSchemas'
 import { PendingGateSpotlight } from '@/design-system/primitives/PendingGateSpotlight'
+import { Stack } from '@/design-system/primitives/Stack'
 import { HomeStatusCard } from '@/features/resident/HomeStatusCard'
-import { VisitorPhotoSheet } from '@/features/resident/VisitorPhotoSheet'
+import { DailyHelpTodayCard } from '@/features/resident/DailyHelpTodayCard'
+import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { gateTodayProgress } from '@/features/resident/gateEntryTodayStats'
-import { useServices } from '@/providers/ServicesProvider'
+import { useTranslation } from 'react-i18next'
 
 type Props = {
   pendingEntries: GateEntry[]
@@ -13,7 +15,7 @@ type Props = {
   onViewAll: () => void
   onGuestPasses: () => void
   onCommunity: () => void
-  onAccountTheme: () => void
+  onOpenPhoto: (entryId: string) => void
   decide: (entryId: string, status: 'APPROVED' | 'DENIED' | 'LEAVE_AT_GATE') => Promise<GateEntry>
   sheenToken: number
 }
@@ -24,14 +26,14 @@ export function ResidentHomeTab({
   onViewAll,
   onGuestPasses,
   onCommunity,
-  onAccountTheme,
+  onOpenPhoto,
   decide,
   sheenToken,
 }: Props) {
-  const { gate } = useServices()
+  const { t } = useTranslation()
+  const router = useRouter()
   const [index, setIndex] = useState(0)
   const [approveOkById, setApproveOkById] = useState<Record<string, boolean>>({})
-  const [photoEntry, setPhotoEntry] = useState<string | null>(null)
 
   const spotlightIndex = Math.min(index, Math.max(pendingEntries.length - 1, 0))
   const current = pendingEntries[spotlightIndex]
@@ -47,7 +49,7 @@ export function ResidentHomeTab({
   }
 
   return (
-    <View>
+    <Stack gap="section">
       <PendingGateSpotlight
         entries={pendingEntries}
         index={spotlightIndex}
@@ -58,7 +60,7 @@ export function ResidentHomeTab({
           current?.entryType === 'DELIVERY' ? () => void runDecide(current, 'LEAVE_AT_GATE') : undefined
         }
         onViewAll={onViewAll}
-        onViewPhoto={current?.hasPhoto ? () => setPhotoEntry(current.id) : undefined}
+        onViewPhoto={current?.hasPhoto ? () => onOpenPhoto(current.id) : undefined}
         approveSucceeded={current ? (approveOkById[current.id] ?? false) : false}
         sheenToken={sheenToken}
       />
@@ -70,15 +72,14 @@ export function ResidentHomeTab({
         onGateAlerts={onViewAll}
         onGuestPasses={onGuestPasses}
         onCommunity={onCommunity}
-        onAccountTheme={onAccountTheme}
+        onAccountTheme={() => router.push('/account')}
       />
-      <VisitorPhotoSheet
-        open={Boolean(photoEntry)}
-        entryId={photoEntry}
-        onClose={() => setPhotoEntry(null)}
-        loadPhoto={(id) => gate.fetchEntryPhotoUri(id)}
-        evictPhoto={(id) => gate.evictPhoto(id)}
+      <DailyHelpTodayCard />
+      <TactileButton
+        variant="ghost"
+        label={t('vehicles.myFlatCta')}
+        onPress={() => router.push('/(resident)/vehicles')}
       />
-    </View>
+    </Stack>
   )
 }

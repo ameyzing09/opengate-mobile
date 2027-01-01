@@ -11,6 +11,9 @@ import { DevicePushService } from '@/core/notifications/DevicePushService'
 import { FlatDirectoryCacheService } from '@/core/gate/FlatDirectoryCacheService'
 import { GateService } from '@/core/gate/GateService'
 import { GateStreamService } from '@/core/gate/GateStreamService'
+import { GuestPassService } from '@/core/passes/GuestPassService'
+import { DailyHelpService } from '@/core/daily-help/DailyHelpService'
+import { VehicleService } from '@/core/vehicles/VehicleService'
 
 export type AppServices = {
   sessionStore: SecureAuthSessionStore
@@ -25,6 +28,9 @@ export type AppServices = {
   flatDirectory: FlatDirectoryCacheService
   gate: GateService
   gateStream: GateStreamService
+  guestPasses: GuestPassService
+  dailyHelp: DailyHelpService
+  vehicles: VehicleService
 }
 
 export function createAppServices(): AppServices {
@@ -48,6 +54,9 @@ export function createAppServices(): AppServices {
     mediaCache,
   )
   const gateStream = new GateStreamService(sessionStore)
+  const guestPasses = new GuestPassService(apiClient)
+  const dailyHelp = new DailyHelpService(apiClient)
+  const vehicles = new VehicleService(apiClient)
   gate.bindOnlineFlush()
   return {
     sessionStore,
@@ -62,5 +71,8 @@ export function createAppServices(): AppServices {
     flatDirectory,
     gate,
     gateStream,
+    guestPasses,
+    dailyHelp,
+    vehicles,
   }
 }

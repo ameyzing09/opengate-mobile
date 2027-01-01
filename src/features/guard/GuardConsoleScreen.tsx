@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
-import { useRouter } from 'expo-router'
+import { Stack } from '@/design-system/primitives/Stack'
+import { useFocusEffect, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { ListOrdered, Plus, Shield, Wrench } from 'lucide-react-native'
 import { useServices } from '@/providers/ServicesProvider'
@@ -10,17 +11,15 @@ import { OfflineBanner } from '@/design-system/primitives/OfflineBanner'
 import { GuardFeedTab } from '@/features/guard/GuardFeedTab'
 import { GuardOfflineQueueTab } from '@/features/guard/GuardOfflineQueueTab'
 import { GuardToolsTab } from '@/features/guard/GuardToolsTab'
-import { QuickEntrySheet } from '@/features/guard/QuickEntrySheet'
 
 export function GuardConsoleScreen() {
   const { t } = useTranslation()
   const router = useRouter()
-  const { auth, offlineStore, networkMonitor } = useServices()
+  const { offlineStore, networkMonitor } = useServices()
   const [tab, setTab] = useState('feed')
-  const [quickOpen, setQuickOpen] = useState(false)
-  const [accountOpen, setAccountOpen] = useState(false)
   const [queuedCount, setQueuedCount] = useState(0)
   const [offline, setOffline] = useState(false)
+  const [feedRefreshNonce, setFeedRefreshNonce] = useState(0)
 
   const refreshQueueCount = useCallback(() => {
     void offlineStore.countPending().then(setQueuedCount)
@@ -31,6 +30,13 @@ export function GuardConsoleScreen() {
     const unsub = networkMonitor.subscribe((online) => setOffline(!online))
     return unsub
   }, [networkMonitor, refreshQueueCount])
+
+  useFocusEffect(
+    useCallback(() => {
+      refreshQueueCount()
+      setFeedRefreshNonce((n) => n + 1)
+    }, [refreshQueueCount]),
+  )
 
   const items = useMemo(
     () => [
@@ -44,20 +50,7 @@ export function GuardConsoleScreen() {
   return (
     <ScreenShell
       title={t('mobile.home.guardTitle')}
-      showAccountControl
-      accountSheetOpen={accountOpen}
-      onAccountSheetOpenChange={setAccountOpen}
-      accountUnsyncedCount={queuedCount}
-      onSignOut={() => {
-        void auth.logout().then(() => router.replace('/login'))
-      }}
-      sheets={
-        <QuickEntrySheet
-          open={quickOpen}
-          onClose={() => setQuickOpen(false)}
-          onLogged={() => refreshQueueCount()}
-        />
-      }
+      showAccount
       footer={
         <FloatingTabBar
           items={items}
@@ -65,16 +58,20 @@ export function GuardConsoleScreen() {
           onSelect={setTab}
           fabIcon={Plus}
           fabLabel={t('nav.quickEntry')}
-          onFab={() => setQuickOpen(true)}
+          onFab={() => router.push('/(guard)/quick-entry')}
         />
       }
     >
-      <OfflineBanner offline={offline} />
-      <View>
-        {tab === 'feed' ? <GuardFeedTab active={tab === 'feed'} /> : null}
-        {tab === 'queue' ? <GuardOfflineQueueTab active={tab === 'queue'} /> : null}
-        {tab === 'tools' ? <GuardToolsTab /> : null}
-      </View>
+      <Stack gap="section">
+        <OfflineBanner offline={offline} />
+        <View>
+          {tab === 'feed' ? <GuardFeedTab active={tab === 'feed'} refreshNonce={feedRefreshNonce} /> : null}
+          {tab === 'queue' ? <GuardOfflineQueueTab active={tab === 'queue'} /> : null}
+          {tab === 'tools' ? (
+            <GuardToolsTab onPassVerified={() => setFeedRefreshNonce((n) => n + 1)} />
+          ) : null}
+        </View>
+      </Stack>
     </ScreenShell>
   )
 }

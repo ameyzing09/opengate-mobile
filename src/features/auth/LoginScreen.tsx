@@ -12,7 +12,7 @@ import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { Badge } from '@/design-system/primitives/Badge'
 import { LoginGateGraphic } from '@/features/auth/LoginGateGraphic'
 import { LanguagePill } from '@/features/auth/LanguagePill'
-import { QrScannerSheet } from '@/features/onboarding/QrScannerSheet'
+import { QrScannerModal } from '@/features/auth/QrScannerModal'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 import { isOfficeRole } from '@/core/domain/roles'
@@ -96,11 +96,7 @@ export function LoginScreen() {
   }
 
   return (
-    <ScreenShell
-      title={t('mobile.login.title')}
-      headerAction={<LanguagePill />}
-      sheets={<QrScannerSheet open={qrOpen} onClose={() => setQrOpen(false)} onScan={onGuardQr} />}
-    >
+    <ScreenShell title={t('mobile.login.title')} headerAction={<LanguagePill />}>
       <LoginGateGraphic />
       {societyName ? <Badge tone="neutral" label={societyName} /> : null}
       {typeof params.guardDisplayName === 'string' ? (
@@ -126,8 +122,14 @@ export function LoginScreen() {
         trailing={
           <Pressable
             accessibilityRole="button"
+            hitSlop={tokens.spaceControlGap}
             onPress={() => setShowSecret((prev) => !prev)}
-            style={{ minHeight: tokens.touchTarget, justifyContent: 'center', paddingLeft: 8 }}
+            style={{
+              minHeight: tokens.touchTarget,
+              justifyContent: 'center',
+              alignItems: 'center',
+              paddingLeft: tokens.spaceChipGap,
+            }}
           >
             <Text style={{ color: tokens.accent, fontFamily: fontFamilies.semiBold }}>
               {showSecret ? t('mobile.login.hideSecret') : t('mobile.login.showSecret')}
@@ -151,6 +153,7 @@ export function LoginScreen() {
         <TactileButton label={t('mobile.login.activateFlat')} variant="ghost" onPress={() => router.push('/activate')} />
         <TactileButton label={t('mobile.login.guardQr')} variant="ghost" onPress={() => setQrOpen(true)} />
       </View>
+      <QrScannerModal open={qrOpen} onClose={() => setQrOpen(false)} onScan={onGuardQr} />
     </ScreenShell>
   )
 }

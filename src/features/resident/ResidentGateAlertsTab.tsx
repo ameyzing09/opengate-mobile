@@ -7,8 +7,6 @@ import { GateDecidedActivityCard } from '@/features/resident/GateDecidedActivity
 import { SkeletonList } from '@/design-system/primitives/Skeleton'
 import { SurfaceCard } from '@/design-system/primitives/SurfaceCard'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
-import { VisitorPhotoSheet } from '@/features/resident/VisitorPhotoSheet'
-import { useServices } from '@/providers/ServicesProvider'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 
@@ -19,6 +17,7 @@ type Props = {
   error: string | null
   refresh: () => Promise<void>
   decide: (entryId: string, status: 'APPROVED' | 'DENIED' | 'LEAVE_AT_GATE') => Promise<GateEntry>
+  onOpenPhoto: (entryId: string) => void
 }
 
 export function ResidentGateAlertsTab({
@@ -28,12 +27,11 @@ export function ResidentGateAlertsTab({
   error,
   refresh,
   decide,
+  onOpenPhoto,
 }: Props) {
   const { t } = useTranslation()
   const { tokens } = useTheme()
-  const { gate } = useServices()
   const [refreshing, setRefreshing] = useState(false)
-  const [photoEntry, setPhotoEntry] = useState<string | null>(null)
   const [slideResetById, setSlideResetById] = useState<Record<string, number>>({})
   const [approveOkById, setApproveOkById] = useState<Record<string, boolean>>({})
 
@@ -57,67 +55,58 @@ export function ResidentGateAlertsTab({
   }
 
   return (
-    <>
-      <ScrollView
-        refreshControl={
-          <RefreshControl
-            refreshing={refreshing}
-            onRefresh={() => {
-              setRefreshing(true)
-              void refresh().finally(() => setRefreshing(false))
-            }}
+    <ScrollView
+      refreshControl={
+        <RefreshControl
+          refreshing={refreshing}
+          onRefresh={() => {
+            setRefreshing(true)
+            void refresh().finally(() => setRefreshing(false))
+          }}
+        />
+      }
+      contentContainerStyle={[styles.list, { gap: tokens.spaceControlGap }]}
+    >
+      <Text style={[styles.section, { color: tokens.textMuted, fontFamily: fontFamilies.semiBold }]}>
+        {t('resident.pendingRequests')}
+      </Text>
+      {pendingEntries.length > 0 ? (
+        pendingEntries.map((entry) => (
+          <GatePendingAlertCard
+            key={entry.clientIdempotencyKey}
+            entry={entry}
+            slideResetKey={slideResetById[entry.id] ?? 0}
+            approveSucceeded={approveOkById[entry.id] ?? false}
+            onApprove={() => void runDecide(entry, 'APPROVED')}
+            onDeny={() => void runDecide(entry, 'DENIED')}
+            onLeaveAtGate={
+              entry.entryType === 'DELIVERY' ? () => void runDecide(entry, 'LEAVE_AT_GATE') : undefined
+            }
+            onViewPhoto={entry.hasPhoto ? () => onOpenPhoto(entry.id) : undefined}
           />
-        }
-        contentContainerStyle={[styles.list, { gap: tokens.spaceControlGap }]}
-      >
-        <Text style={[styles.section, { color: tokens.textMuted, fontFamily: fontFamilies.semiBold }]}>
-          {t('resident.pendingRequests')}
-        </Text>
-        {pendingEntries.length > 0 ? (
-          pendingEntries.map((entry) => (
-            <GatePendingAlertCard
+        ))
+      ) : (
+        <SurfaceCard>
+          <Text style={{ color: tokens.textMuted, fontFamily: fontFamilies.regular }}>
+            {t('resident.alertsEmpty')}
+          </Text>
+        </SurfaceCard>
+      )}
+      {recentDecidedEntries.length > 0 ? (
+        <>
+          <Text style={[styles.section, { color: tokens.textMuted, fontFamily: fontFamilies.semiBold }]}>
+            {t('resident.recentActivity')}
+          </Text>
+          {recentDecidedEntries.map((entry) => (
+            <GateDecidedActivityCard
               key={entry.clientIdempotencyKey}
               entry={entry}
-              slideResetKey={slideResetById[entry.id] ?? 0}
-              approveSucceeded={approveOkById[entry.id] ?? false}
-              onApprove={() => void runDecide(entry, 'APPROVED')}
-              onDeny={() => void runDecide(entry, 'DENIED')}
-              onLeaveAtGate={
-                entry.entryType === 'DELIVERY' ? () => void runDecide(entry, 'LEAVE_AT_GATE') : undefined
-              }
-              onViewPhoto={entry.hasPhoto ? () => setPhotoEntry(entry.id) : undefined}
+              onViewPhoto={entry.hasPhoto ? () => onOpenPhoto(entry.id) : undefined}
             />
-          ))
-        ) : (
-          <SurfaceCard>
-            <Text style={{ color: tokens.textMuted, fontFamily: fontFamilies.regular }}>
-              {t('resident.alertsEmpty')}
-            </Text>
-          </SurfaceCard>
-        )}
-        {recentDecidedEntries.length > 0 ? (
-          <>
-            <Text style={[styles.section, { color: tokens.textMuted, fontFamily: fontFamilies.semiBold }]}>
-              {t('resident.recentActivity')}
-            </Text>
-            {recentDecidedEntries.map((entry) => (
-              <GateDecidedActivityCard
-                key={entry.clientIdempotencyKey}
-                entry={entry}
-                onViewPhoto={entry.hasPhoto ? () => setPhotoEntry(entry.id) : undefined}
-              />
-            ))}
-          </>
-        ) : null}
-      </ScrollView>
-      <VisitorPhotoSheet
-        open={Boolean(photoEntry)}
-        entryId={photoEntry}
-        onClose={() => setPhotoEntry(null)}
-        loadPhoto={(id) => gate.fetchEntryPhotoUri(id)}
-        evictPhoto={(id) => gate.evictPhoto(id)}
-      />
-    </>
+          ))}
+        </>
+      ) : null}
+    </ScrollView>
   )
 }
 

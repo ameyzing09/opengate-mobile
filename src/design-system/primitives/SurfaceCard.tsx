@@ -24,7 +24,7 @@ export function SurfaceCard({
           borderRadius: tokens.radiusCard,
           backgroundColor: tokens.bgSurface,
           borderColor: tokens.edgeHighlight,
-          padding: padded ? 16 : 0,
+          padding: padded ? tokens.spaceSectionGap : 0,
         },
         style,
       ]}

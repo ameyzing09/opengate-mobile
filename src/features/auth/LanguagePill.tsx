@@ -24,8 +24,10 @@ export function LanguagePill() {
         styles.wrap,
         {
           borderColor: tokens.borderSubtle,
-          backgroundColor: tokens.bgElevated,
-          minHeight: tokens.touchTarget,
+          backgroundColor: tokens.bgGlass,
+          borderRadius: tokens.radiusControl,
+          padding: tokens.spaceChipGap / 2,
+          gap: tokens.spaceChipGap / 4,
         },
       ]}
       accessibilityRole="tablist"
@@ -40,8 +42,13 @@ export function LanguagePill() {
             onPress={() => void changeAppLocale(lang.code)}
             style={[
               styles.chip,
-              selected ? { backgroundColor: tokens.accent } : null,
-              { minHeight: tokens.touchTarget - 8 },
+              {
+                borderRadius: tokens.radiusControl,
+                backgroundColor: selected ? tokens.accent : 'transparent',
+                minWidth: tokens.touchTarget,
+                minHeight: tokens.touchTarget,
+                paddingHorizontal: tokens.spaceChipGap,
+              },
             ]}
           >
             <Text
@@ -63,14 +70,9 @@ export function LanguagePill() {
 const styles = StyleSheet.create({
   wrap: {
     flexDirection: 'row',
-    borderRadius: 9999,
     borderWidth: StyleSheet.hairlineWidth,
-    padding: 2,
-    gap: 2,
   },
   chip: {
-    paddingHorizontal: 8,
-    borderRadius: 9999,
     justifyContent: 'center',
     alignItems: 'center',
   },

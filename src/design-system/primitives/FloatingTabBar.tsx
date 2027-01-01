@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 import { SPRINGS, hapticSelection } from '@/design-system/motion'
+import { floatingTabBarStyles as styles } from '@/design-system/primitives/floatingTabBarStyles'
 
 export type TabItem = { id: string; label: string; icon: LucideIcon; badge?: number }
 
@@ -106,51 +107,3 @@ export function FloatingTabBar({ items, activeId, onSelect, fabIcon: FabIcon, on
     </View>
   )
 }
-
-const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 16, right: 16, bottom: 0 },
-  bar: {
-    borderRadius: 9999,
-    borderWidth: StyleSheet.hairlineWidth,
-    overflow: 'hidden',
-    minHeight: 64,
-  },
-  row: { flexDirection: 'row', flex: 1, position: 'relative' },
-  pill: {
-    position: 'absolute',
-    top: 8,
-    bottom: 8,
-    left: 8,
-    borderRadius: 9999,
-  },
-  tab: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 2,
-    zIndex: 1,
-    paddingVertical: 10,
-  },
-  fab: {
-    position: 'absolute',
-    alignSelf: 'center',
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 6,
-  },
-  badge: {
-    position: 'absolute',
-    right: -8,
-    top: -6,
-    minWidth: 16,
-    height: 16,
-    borderRadius: 8,
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 3,
-  },
-  badgeText: { fontSize: 9, lineHeight: 12 },
-})

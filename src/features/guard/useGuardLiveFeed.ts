@@ -5,7 +5,7 @@ import { mergeGateEntries } from '@/core/gate/mergeGateEntries'
 import { getApiErrorMessage } from '@/core/http/apiErrorMessage'
 import { useServices } from '@/providers/ServicesProvider'
 
-export function useGuardLiveFeed(active: boolean) {
+export function useGuardLiveFeed(active: boolean, refreshNonce = 0) {
   const { gate, gateStream } = useServices()
   const [entries, setEntries] = useState<GateEntry[]>([])
   const [loading, setLoading] = useState(true)
@@ -43,6 +43,12 @@ export function useGuardLiveFeed(active: boolean) {
     gateStream.connect()
     return () => gateStream.disconnect()
   }, [active, gateStream, refresh])
+
+  useEffect(() => {
+    if (active && refreshNonce > 0) {
+      void refresh()
+    }
+  }, [active, refresh, refreshNonce])
 
   useEffect(() => {
     const sub = AppState.addEventListener('change', (state) => {

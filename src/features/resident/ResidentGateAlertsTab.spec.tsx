@@ -45,9 +45,6 @@ jest.mock('react-native-reanimated', () => {
   }
 })
 jest.mock('@/design-system/motion', () => ({ hapticLight: jest.fn(), hapticWarning: jest.fn() }))
-jest.mock('@/features/resident/VisitorPhotoSheet', () => ({
-  VisitorPhotoSheet: () => null,
-}))
 jest.mock('@/design-system/primitives/SlideToSubmitButton', () => {
   const ReactLib = require('react') as typeof import('react')
   const { Text } = require('react-native') as typeof import('react-native')
@@ -108,6 +105,7 @@ describe('ResidentGateAlertsTab', () => {
         error={null}
         refresh={async () => undefined}
         decide={async () => pending('x')}
+        onOpenPhoto={jest.fn()}
       />,
     )
     expect(getByText('No pending gate requests')).toBeTruthy()
@@ -127,6 +125,7 @@ describe('ResidentGateAlertsTab', () => {
             error={null}
             refresh={async () => undefined}
             decide={async () => pending('x')}
+            onOpenPhoto={jest.fn()}
           />
         </ThemeProvider>
       </SafeAreaProvider>,
@@ -152,6 +151,7 @@ describe('ResidentGateAlertsTab', () => {
         error={null}
         refresh={async () => undefined}
         decide={async () => pending('x')}
+        onOpenPhoto={jest.fn()}
       />,
     )
     expect(getByText('Recent activity')).toBeTruthy()

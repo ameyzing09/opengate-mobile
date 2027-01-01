@@ -7,6 +7,8 @@ alwaysApply: false
 # Visual hierarchy & spacing
 
 - No raw hex or magic sizes in `src/features/**` — use `useTheme()` tokens and primitives.
-- One solid **accent** primary CTA per screen/sheet. `SegmentedControl` uses frosted recessed track, never solid accent.
+- One solid **accent** primary CTA per screen. `SegmentedControl` uses frosted recessed track, never solid accent.
 - Semantic `Badge`; pastel `IconBadge` tints from theme. Min **12** between sibling controls, **16** between sections.
-- Short chip rows wrap cleanly. `ScreenShell` inline `onBack` + Account trigger; version stamp `v{package.json}`.
+- Sibling vertical stacks in feature screens: **`<Stack gap="section" | "control" | "chip">`** (not unspaced bare `<View>` wrappers).
+- Short chip rows wrap cleanly. `ScreenShell` inline `onBack` + Account trigger (`router.push('/account')`); version stamp `v{package.json}`.
+- Ban `@gorhom/bottom-sheet` and swipe-away bottom sheets. Forms and settings use dedicated Expo Router screens; read-only previews and scanners use full-screen native `Modal`.

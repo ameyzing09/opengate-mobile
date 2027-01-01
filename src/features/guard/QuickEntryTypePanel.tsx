@@ -1,7 +1,8 @@
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import type { QuickEntryType } from '@/features/guard/useQuickEntrySheet'
-import { BottomSheetPillInput } from '@/design-system/primitives/BottomSheetPillInput'
+import type { QuickEntryType } from '@/features/guard/useQuickEntry'
+import { PillInput } from '@/design-system/primitives/PillInput'
+import { Stack } from '@/design-system/primitives/Stack'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { PhotoPreviewRow } from '@/features/guard/PhotoPreviewRow'
 import { useTheme } from '@/design-system/ThemeProvider'
@@ -44,20 +45,20 @@ export function QuickEntryTypePanel({
         : t('gate.visitorName')
 
   return (
-    <View style={styles.wrap}>
+    <Stack gap="control">
       {entryType === 'CHILD_EXIT' ? (
         <Text style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>
           {t('gate.childExitHelper')}
         </Text>
       ) : null}
-      <BottomSheetPillInput
+      <PillInput
         accessibilityLabel={nameLabel}
         placeholder={nameLabel}
         value={visitorName}
         onChangeText={onVisitorName}
       />
       {entryType === 'DELIVERY' ? (
-        <View style={styles.chips}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: tokens.spaceChipGap }}>
           {partners.map((item) => (
             <TactileButton
               key={item}
@@ -68,7 +69,7 @@ export function QuickEntryTypePanel({
           ))}
         </View>
       ) : null}
-      <BottomSheetPillInput
+      <PillInput
         accessibilityLabel={t('gate.vehicle')}
         placeholder={t('gate.vehicle')}
         value={vehicle}
@@ -85,11 +86,7 @@ export function QuickEntryTypePanel({
           <TactileButton label={t('gate.takePhoto')} onPress={onCapturePhoto} />
         )
       ) : null}
-    </View>
+    </Stack>
   )
 }
 
-const styles = StyleSheet.create({
-  wrap: { gap: 12 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-})
