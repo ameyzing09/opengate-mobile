@@ -50,19 +50,6 @@ jest.mock('@/design-system/primitives/Skeleton', () => {
   return { SkeletonList: () => <View />, SkeletonCard: () => <View /> }
 })
 
-jest.mock('@gorhom/bottom-sheet', () => {
-  const { View } = require('react-native') as typeof import('react-native')
-  return {
-    __esModule: true,
-    default: View,
-    BottomSheetBackdrop: View,
-    BottomSheetScrollView: View,
-    BottomSheetView: View,
-    BottomSheetFooter: View,
-    useBottomSheetSpringConfigs: () => ({}),
-  }
-})
-
 jest.mock('expo-camera', () => {
   const { View } = require('react-native') as typeof import('react-native')
   return { CameraView: View, useCameraPermissions: () => [{ granted: false }, jest.fn()] }

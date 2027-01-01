@@ -1,14 +1,16 @@
 import fs from 'node:fs'
 import path from 'node:path'
 
-const SRC = path.join(__dirname, '../..', 'src')
+const ROOT = path.join(__dirname, '../..')
+const SRC = path.join(ROOT, 'src')
+const APP = path.join(ROOT, 'app')
 
-function walkSrc(dir: string): string[] {
+function walkFiles(dir: string): string[] {
   const out: string[] = []
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
     const full = path.join(dir, entry.name)
     if (entry.isDirectory()) {
-      out.push(...walkSrc(full))
+      out.push(...walkFiles(full))
       continue
     }
     if (!/\.(tsx?|jsx?)$/.test(entry.name)) continue
@@ -17,73 +19,45 @@ function walkSrc(dir: string): string[] {
   return out.sort()
 }
 
-const srcFiles = walkSrc(SRC)
+const srcFiles = walkFiles(SRC)
+const appFiles = walkFiles(APP)
+const codeFiles = [...srcFiles, ...appFiles]
 
 function isTestFile(file: string): boolean {
   return /\.(spec|test)\.(tsx?|jsx?)$/.test(file)
 }
 
-function rel(file: string): string {
+function relSrc(file: string): string {
   return path.relative(SRC, file).replace(/\\/g, '/')
 }
 
+function relRoot(file: string): string {
+  return path.relative(ROOT, file).replace(/\\/g, '/')
+}
+
 function featuresRel(file: string): string | null {
-  const r = rel(file)
+  const r = relSrc(file)
   return r.startsWith('features/') ? r : null
 }
 
-describe('UI hygiene (sheets, spacing, tokens)', () => {
-  it('never mounts sheets inside feature Tab or Panel routes', () => {
+describe('UI hygiene (screens, tokens, zero bottom sheets)', () => {
+  it('has zero banned sheet-library references in package.json, app, or src', () => {
+    const banned = ['@gorhom', 'bottom-sheet'].join('/')
+    const pkg = fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')
+    expect(pkg.includes(banned)).toBe(false)
     const violations: string[] = []
-    for (const file of srcFiles) {
-      const featurePath = featuresRel(file)
-      if (!featurePath) continue
-      if (!/(Tab|Panel)\.tsx$/.test(featurePath) || isTestFile(file)) continue
+    for (const file of codeFiles) {
       const text = fs.readFileSync(file, 'utf8')
-      const mountsSheet =
-        /<BottomSheet[\s/>]/.test(text) || /<[A-Z][A-Za-z0-9]*Sheet[\s/>]/.test(text)
-      if (mountsSheet) {
-        violations.push(`${featurePath}: mounts a sheet inside Tab/Panel`)
+      if (text.includes(banned)) {
+        violations.push(relRoot(file))
       }
     }
     expect(violations).toEqual([])
   })
 
-  it('never passes snapPoints to sheets from features or AccountSheet', () => {
-    const violations: string[] = []
-    for (const file of srcFiles) {
-      if (isTestFile(file)) continue
-      const r = rel(file)
-      if (!r.startsWith('features/') && r !== 'design-system/primitives/AccountSheet.tsx') continue
-      const text = fs.readFileSync(file, 'utf8')
-      if (/snapPoints=\{/.test(text)) {
-        violations.push(r)
-      }
-    }
-    expect(violations).toEqual([])
-  })
-
-  it('never nests vertical ScrollView inside feature sheets', () => {
-    const violations: string[] = []
-    for (const file of srcFiles) {
-      const featurePath = featuresRel(file)
-      if (!featurePath || !/Sheet\.tsx$/.test(featurePath) || isTestFile(file)) continue
-      const text = fs.readFileSync(file, 'utf8')
-      const scrollTags = [...text.matchAll(/<ScrollView\b([^>]*)>/g)]
-      for (const match of scrollTags) {
-        const attrs = match[1] ?? ''
-        if (!/\bhorizontal\b/.test(attrs)) {
-          violations.push(`${featurePath}: nested vertical ScrollView`)
-        }
-      }
-    }
-    expect(violations).toEqual([])
-  })
-
-  it('BottomSheet primitive does not pass bottomInset to gorhom', () => {
-    const sheetPath = path.join(SRC, 'design-system/primitives/BottomSheet.tsx')
-    const text = fs.readFileSync(sheetPath, 'utf8')
-    expect(text).not.toMatch(/bottomInset=\{/)
+  it('has zero *Sheet.tsx files under src', () => {
+    const sheets = srcFiles.filter((file) => /Sheet\.tsx$/.test(file)).map(relSrc)
+    expect(sheets).toEqual([])
   })
 
   it('features avoid raw hex color literals', () => {
@@ -98,13 +72,13 @@ describe('UI hygiene (sheets, spacing, tokens)', () => {
     expect(violations).toEqual([])
   })
 
-  it('source avoids any-casts and lint suppression without linked rationale', () => {
+  it('source and app avoid any-casts and lint suppression without linked rationale', () => {
     const violations: string[] = []
     const banned = /: any\b|as any\b|@ts-ignore|@ts-expect-error|eslint-disable/
-    for (const file of srcFiles) {
+    for (const file of codeFiles) {
       if (isTestFile(file)) continue
       const text = fs.readFileSync(file, 'utf8')
-      if (banned.test(text)) violations.push(rel(file))
+      if (banned.test(text)) violations.push(relRoot(file))
     }
     expect(violations).toEqual([])
   })
@@ -113,7 +87,7 @@ describe('UI hygiene (sheets, spacing, tokens)', () => {
     const violations: string[] = []
     for (const file of srcFiles) {
       if (isTestFile(file)) continue
-      const r = rel(file)
+      const r = relSrc(file)
       const lines = fs.readFileSync(file, 'utf8').split(/\n/).length
       if (r.startsWith('design-system/primitives/') && lines > 150) {
         violations.push(`${r}: ${lines} lines (max 150)`)

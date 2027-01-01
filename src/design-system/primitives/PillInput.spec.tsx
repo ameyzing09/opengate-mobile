@@ -5,15 +5,9 @@ import { cleanup, render } from '@testing-library/react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { ThemeProvider } from '@/design-system/ThemeProvider'
 import { PillInput } from '@/design-system/primitives/PillInput'
-import { BottomSheetPillInput } from '@/design-system/primitives/BottomSheetPillInput'
 import { GuardVerifyOtpPanel } from '@/features/guard/tools/GuardVerifyOtpPanel'
 import type { AppServices } from '@/providers/createAppServices'
 import '@/i18n'
-
-jest.mock('@gorhom/bottom-sheet', () => {
-  const { TextInput } = require('react-native') as typeof import('react-native')
-  return { BottomSheetTextInput: TextInput }
-})
 
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native') as typeof import('react-native')
@@ -114,20 +108,6 @@ describe('PillInput letter spacing', () => {
       </ThemeProvider>,
     )
     expect(letterSpacingOf(view.getByLabelText('Password or gate PIN').props.style)).toBe(0)
-  })
-
-  it('keeps BottomSheetPillInput empty placeholder letterSpacing at 0', async () => {
-    const view = await render(
-      <ThemeProvider>
-        <BottomSheetPillInput
-          accessibilityLabel="Visitor name"
-          placeholder="Visitor name"
-          value=""
-          onChangeText={jest.fn()}
-        />
-      </ThemeProvider>,
-    )
-    expect(letterSpacingOf(view.getByLabelText('Visitor name').props.style)).toBe(0)
   })
 
   it('does not apply OTP tracking while the placeholder is visible', async () => {

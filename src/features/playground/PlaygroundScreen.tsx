@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
+import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { Bell, Home, ScanLine, Shield, Truck, User, Wallet } from 'lucide-react-native'
 import { ScreenShell } from '@/design-system/primitives/ScreenShell'
 import { FloatingTabBar } from '@/design-system/primitives/FloatingTabBar'
-import { BottomSheet } from '@/design-system/primitives/BottomSheet'
 import { OfflineBanner } from '@/design-system/primitives/OfflineBanner'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { SegmentedControl } from '@/design-system/primitives/SegmentedControl'
@@ -21,10 +21,9 @@ const GATE_APPROVE_RESET_MS = 1500
 
 export function PlaygroundScreen() {
   const { t } = useTranslation()
+  const router = useRouter()
   const { tokens } = useTheme()
   const [tab, setTab] = useState('home')
-  const [sheetOpen, setSheetOpen] = useState(false)
-  const [accountOpen, setAccountOpen] = useState(false)
   const [offline, setOffline] = useState(false)
   const [demo, setDemo] = useState<'components' | 'skeleton'>('components')
   const [query, setQuery] = useState('')
@@ -49,37 +48,19 @@ export function PlaygroundScreen() {
     [t],
   )
 
-  const handleTabSelect = useCallback((id: string) => {
-    setTab(id)
-    if (id === 'profile') setAccountOpen(true)
-  }, [])
+  const handleTabSelect = useCallback(
+    (id: string) => {
+      setTab(id)
+      if (id === 'profile') router.push('/account')
+    },
+    [router],
+  )
 
   return (
     <ScreenShell
       title={t('playground.title')}
-      showAccountControl
-      accountSheetOpen={accountOpen}
-      onAccountSheetOpenChange={setAccountOpen}
-      accountUnsyncedCount={2}
+      showAccount
       scroll
-      sheets={
-        <BottomSheet
-          open={sheetOpen}
-          title={t('playground.sheetTitle')}
-          onClose={() => setSheetOpen(false)}
-          closeAccessibilityLabel={t('a11y.close')}
-          footer={
-            <TactileButton
-              label={t('mobile.playground.sheetDone')}
-              onPress={() => setSheetOpen(false)}
-            />
-          }
-        >
-          <Text style={{ color: tokens.textMuted, fontFamily: fontFamilies.regular }}>
-            {t('playground.sheetBody')}
-          </Text>
-        </BottomSheet>
-      }
       footer={
         <FloatingTabBar
           items={items}
@@ -87,7 +68,7 @@ export function PlaygroundScreen() {
           onSelect={handleTabSelect}
           fabIcon={ScanLine}
           fabLabel={t('nav.scan')}
-          onFab={() => setSheetOpen(true)}
+          onFab={() => router.push('/account')}
         />
       }
     >
@@ -116,11 +97,10 @@ export function PlaygroundScreen() {
         onApprove={() => setGateSucceeded(true)}
         onDeny={() => undefined}
       />
-      <TactileButton label={t('playground.openSheet')} onPress={() => setSheetOpen(true)} />
       <TactileButton
         variant="ghost"
         label={t('mobile.playground.openAccount')}
-        onPress={() => setAccountOpen(true)}
+        onPress={() => router.push('/account')}
       />
       <SegmentedControl
         options={[

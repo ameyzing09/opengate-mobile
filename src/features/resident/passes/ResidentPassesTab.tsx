@@ -1,5 +1,6 @@
-import { useEffect, useState, type MutableRefObject } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { useFocusEffect, useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { formatFlatLabel } from '@/core/gate/formatFlatLabel'
 import { SkeletonList } from '@/design-system/primitives/Skeleton'
@@ -14,20 +15,13 @@ import type { GuestPass } from '@/core/passes/passSchemas'
 
 type Props = {
   active: boolean
-  onCreateOpen: () => void
-  onPassCreatedRef: MutableRefObject<((pass: GuestPass) => void) | null>
   onOpenQr: (pass: GuestPass) => void
   onLabels?: (societyName: string, flatLabel: string) => void
 }
 
-export function ResidentPassesTab({
-  active,
-  onCreateOpen,
-  onPassCreatedRef,
-  onOpenQr,
-  onLabels,
-}: Props) {
+export function ResidentPassesTab({ active, onOpenQr, onLabels }: Props) {
   const { t } = useTranslation()
+  const router = useRouter()
   const { tokens } = useTheme()
   const { auth, sessionStore, flatDirectory } = useServices()
   const { passes, loading, error, refresh, setPasses } = useResidentPasses(active)
@@ -52,12 +46,13 @@ export function ResidentPassesTab({
     onLabels?.(societyName, flatLabel)
   }, [flatLabel, onLabels, societyName])
 
-  useEffect(() => {
-    onPassCreatedRef.current = (pass) => setPasses((prev) => [pass, ...prev])
-    return () => {
-      onPassCreatedRef.current = null
-    }
-  }, [onPassCreatedRef, setPasses])
+  useFocusEffect(
+    useCallback(() => {
+      if (active) {
+        void refresh()
+      }
+    }, [active, refresh]),
+  )
 
   if (loading) return <SkeletonList count={4} />
   if (error) {
@@ -82,7 +77,7 @@ export function ResidentPassesTab({
       }
       contentContainerStyle={{ gap: tokens.spaceControlGap, paddingBottom: 24 }}
     >
-      <TactileButton label={t('passes.createFab')} onPress={onCreateOpen} />
+      <TactileButton label={t('passes.createFab')} onPress={() => router.push('/(resident)/create-pass')} />
       {passes.length === 0 ? (
         <SurfaceCard>
           <Text style={{ color: tokens.textMuted, fontFamily: fontFamilies.regular }}>{t('passes.empty')}</Text>

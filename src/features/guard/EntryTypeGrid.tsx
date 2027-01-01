@@ -1,6 +1,6 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import type { QuickEntryType } from '@/features/guard/useQuickEntrySheet'
+import type { QuickEntryType } from '@/features/guard/useQuickEntry'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 

@@ -8,7 +8,7 @@ export type QuickEntryType = GateEntry['entryType']
 
 const PARTNERS = ['SWIGGY', 'AMAZON', 'BLINKIT', 'ZOMATO', 'OTHER'] as const
 
-export function useQuickEntrySheet(open: boolean, onLogged: (entry: GateEntry) => void) {
+export function useQuickEntry(onLogged: (entry: GateEntry) => void) {
   const { flatDirectory, gate } = useServices()
   const [entryType, setEntryType] = useState<QuickEntryType>('VISITOR')
   const [wing, setWing] = useState<string | undefined>()
@@ -22,9 +22,8 @@ export function useQuickEntrySheet(open: boolean, onLogged: (entry: GateEntry) =
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!open) return
     void flatDirectory.refreshDirectory().then(setFlats)
-  }, [flatDirectory, open])
+  }, [flatDirectory])
 
   const wings = useMemo(() => [...new Set(flats.map((f) => f.wing))].sort(), [flats])
   const visibleFlats = useMemo(

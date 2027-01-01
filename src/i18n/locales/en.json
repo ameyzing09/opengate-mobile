@@ -81,6 +81,7 @@
   "gate": {
     "feedEmpty": "No entries yet. Tap + to log a visitor.",
     "quickEntryTitle": "Quick entry",
+    "quickEntry": "Quick entry",
     "allWings": "All",
     "wing": "Wing",
     "flat": "Flat",
@@ -151,6 +152,7 @@
     "addAction": "Save vehicle",
     "remove": "Remove",
     "myFlatTitle": "My flat vehicles",
+    "myFlat": "My flat vehicles",
     "myFlatCta": "My flat vehicles",
     "myFlatEmpty": "No vehicles registered for your flat yet.",
     "registerCommittee": "Register vehicle",
@@ -869,7 +871,7 @@
       "searchLabel": "Search demo",
       "searchPlaceholder": "Flat or visitor",
       "sheetDone": "Done",
-      "openAccount": "Open account sheet"
+      "openAccount": "Open account"
     },
     "bind": {
       "title": "Connect your society",

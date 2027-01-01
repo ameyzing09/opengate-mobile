@@ -1,6 +1,5 @@
 export { ScreenShell } from '@/design-system/primitives/ScreenShell'
 export { FloatingTabBar, type TabItem } from '@/design-system/primitives/FloatingTabBar'
-export { BottomSheet } from '@/design-system/primitives/BottomSheet'
 export { Stack } from '@/design-system/primitives/Stack'
 export { SurfaceCard } from '@/design-system/primitives/SurfaceCard'
 export { TactileButton } from '@/design-system/primitives/TactileButton'
@@ -17,5 +16,4 @@ export { Skeleton, SkeletonCard, SkeletonRow, SkeletonList } from '@/design-syst
 export { AppLoadingScreen } from '@/design-system/primitives/AppLoadingScreen'
 export { OfflineBanner } from '@/design-system/primitives/OfflineBanner'
 export { StableTabPanels } from '@/design-system/primitives/StableTabPanels'
-export { AccountSheet } from '@/design-system/primitives/AccountSheet'
 export { PendingGateSpotlight } from '@/design-system/primitives/PendingGateSpotlight'

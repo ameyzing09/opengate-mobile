@@ -1,7 +1,7 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import type { QuickEntryType } from '@/features/guard/useQuickEntrySheet'
-import { BottomSheetPillInput } from '@/design-system/primitives/BottomSheetPillInput'
+import type { QuickEntryType } from '@/features/guard/useQuickEntry'
+import { PillInput } from '@/design-system/primitives/PillInput'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { PhotoPreviewRow } from '@/features/guard/PhotoPreviewRow'
 import { useTheme } from '@/design-system/ThemeProvider'
@@ -50,7 +50,7 @@ export function QuickEntryTypePanel({
           {t('gate.childExitHelper')}
         </Text>
       ) : null}
-      <BottomSheetPillInput
+      <PillInput
         accessibilityLabel={nameLabel}
         placeholder={nameLabel}
         value={visitorName}
@@ -68,7 +68,7 @@ export function QuickEntryTypePanel({
           ))}
         </View>
       ) : null}
-      <BottomSheetPillInput
+      <PillInput
         accessibilityLabel={t('gate.vehicle')}
         placeholder={t('gate.vehicle')}
         value={vehicle}

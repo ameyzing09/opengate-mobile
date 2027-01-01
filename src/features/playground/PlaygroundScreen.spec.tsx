@@ -1,3 +1,13 @@
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+  useRouter: () => ({
+    push: jest.fn(),
+    back: jest.fn(),
+    replace: jest.fn(),
+    canGoBack: () => true,
+  }),
+}))
+
 jest.mock('react-native-reanimated', () => {
   const { View, Text } = require('react-native') as typeof import('react-native')
   return {
@@ -53,46 +63,14 @@ jest.mock('@/design-system/primitives/PendingGateSpotlight', () => ({
   PendingGateSpotlight: () => null,
 }))
 
-jest.mock('@/design-system/primitives/BottomSheet', () => {
-  const React = require('react') as typeof import('react')
-  const { View, Text, Pressable } = require('react-native') as typeof import('react-native')
-  return {
-    BottomSheet: ({
-      open,
-      title,
-      children,
-      onClose,
-      closeAccessibilityLabel,
-    }: {
-      open: boolean
-      title: string
-      children?: React.ReactNode
-      onClose: () => void
-      closeAccessibilityLabel: string
-    }) =>
-      open ? (
-        <View>
-          <Text>{title}</Text>
-          {children}
-          <Pressable accessibilityLabel={closeAccessibilityLabel} onPress={onClose} />
-        </View>
-      ) : null,
-  }
-})
-
 import '@/i18n'
 import i18n from '@/i18n'
-import { fireEvent, render, waitFor } from '@testing-library/react-native'
-import { Text } from 'react-native'
+import { router } from 'expo-router'
+import { fireEvent, render } from '@testing-library/react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { PlaygroundScreen } from '@/features/playground/PlaygroundScreen'
-import { ThemeProvider, useTheme } from '@/design-system/ThemeProvider'
-
-function ThemeProbe() {
-  const { mode } = useTheme()
-  return <Text testID="theme-mode">{mode}</Text>
-}
+import { ThemeProvider } from '@/design-system/ThemeProvider'
 
 function Harness() {
   return (
@@ -104,7 +82,6 @@ function Harness() {
         }}
       >
         <ThemeProvider>
-          <ThemeProbe />
           <PlaygroundScreen />
         </ThemeProvider>
       </SafeAreaProvider>
@@ -112,29 +89,11 @@ function Harness() {
   )
 }
 
-describe('PlaygroundScreen account sheet', () => {
-  it('opens AccountSheet and toggles theme and language live', async () => {
+describe('PlaygroundScreen account navigation', () => {
+  it('opens the Account screen from the header control', async () => {
     await i18n.changeLanguage('en')
-    const { getByLabelText, getByText, getByTestId, queryByText } = await render(<Harness />)
-
-    expect(queryByText('Account')).toBeNull()
+    const { getByLabelText } = await render(<Harness />)
     await fireEvent.press(getByLabelText('Open account menu'))
-    expect(getByText('Account')).toBeTruthy()
-
-    await fireEvent.press(getByText('Dark'))
-    await waitFor(() => {
-      expect(getByTestId('theme-mode').props.children).toBe('dark')
-    })
-
-    await fireEvent.press(getByText('मराठी'))
-    await waitFor(() => {
-      expect(i18n.language).toBe('mr')
-    })
-    expect(getByText('डिझाइन प्लेग्राउंड')).toBeTruthy()
-
-    await fireEvent.press(getByText('हिंदी'))
-    await waitFor(() => {
-      expect(i18n.language).toBe('hi')
-    })
+    expect(router.push).toHaveBeenCalledWith('/account')
   })
 })

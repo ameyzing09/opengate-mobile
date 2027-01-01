@@ -32,9 +32,4 @@ export const screenShellStyles = StyleSheet.create({
   accountBtn: { zIndex: 11 },
   flex: { flex: 1 },
   content: { paddingHorizontal: 16, paddingTop: 8, gap: 16 },
-  sheetLayer: {
-    ...StyleSheet.absoluteFill,
-    zIndex: 200,
-    elevation: 200,
-  },
 })

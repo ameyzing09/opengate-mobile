@@ -81,6 +81,7 @@
   "gate": {
     "feedEmpty": "अद्याप नोंदी नाहीत. + टॅप करून प्रवेश नोंदवा.",
     "quickEntryTitle": "जलद प्रवेश",
+    "quickEntry": "जलद प्रवेश",
     "allWings": "सर्व",
     "wing": "विंग",
     "flat": "फ्लॅट",
@@ -151,6 +152,7 @@
     "addAction": "वाहन जतन करा",
     "remove": "काढा",
     "myFlatTitle": "माझ्या फ्लॅटची वाहने",
+    "myFlat": "माझ्या फ्लॅटची वाहने",
     "myFlatCta": "माझ्या फ्लॅटची वाहने",
     "myFlatEmpty": "तुमच्या फ्लॅटसाठी अद्याप वाहन नोंदलेले नाही.",
     "registerCommittee": "वाहन नोंदवा",
@@ -869,7 +871,7 @@
       "searchLabel": "शोध डेमो",
       "searchPlaceholder": "फ्लॅट किंवा भेट देणारा",
       "sheetDone": "पूर्ण",
-      "openAccount": "खाते पटल उघडा"
+      "openAccount": "खाते उघडा"
     },
     "bind": {
       "title": "तुमची सोसायटी जोडा",

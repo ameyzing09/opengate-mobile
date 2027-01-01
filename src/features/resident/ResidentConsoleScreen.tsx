@@ -1,6 +1,5 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { StyleSheet, Text, View } from 'react-native'
-import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { Bell, Home, Ticket, Users } from 'lucide-react-native'
 import { NotificationFeedbackType, notificationAsync } from 'expo-haptics'
@@ -13,10 +12,8 @@ import { ResidentPassesTab } from '@/features/resident/passes/ResidentPassesTab'
 import { ResidentGateAlertsTab } from '@/features/resident/ResidentGateAlertsTab'
 import { GateForegroundArrivalBanner } from '@/features/resident/GateForegroundArrivalBanner'
 import { useResidentGateFeed } from '@/features/resident/useResidentGateFeed'
-import { MyFlatVehiclesSheet } from '@/features/resident/MyFlatVehiclesSheet'
-import { VisitorPhotoSheet } from '@/features/resident/VisitorPhotoSheet'
-import { CreateGuestPassSheet } from '@/features/resident/passes/CreateGuestPassSheet'
-import { GuestPassQrSheet } from '@/features/resident/passes/GuestPassQrSheet'
+import { VisitorPhotoModal } from '@/features/resident/VisitorPhotoModal'
+import { GuestPassQrModal } from '@/features/resident/passes/GuestPassQrModal'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies } from '@/design-system/tokens'
 import type { GateEntry } from '@/core/api/gateSchemas'
@@ -24,20 +21,15 @@ import type { GuestPass } from '@/core/passes/passSchemas'
 
 export function ResidentConsoleScreen() {
   const { t } = useTranslation()
-  const router = useRouter()
   const { tokens } = useTheme()
-  const { auth, gate } = useServices()
+  const { gate } = useServices()
   const [tab, setTab] = useState('home')
-  const [accountOpen, setAccountOpen] = useState(false)
   const [bannerEntry, setBannerEntry] = useState<GateEntry | null>(null)
   const [sheenToken, setSheenToken] = useState(0)
-  const [passesCreateOpen, setPassesCreateOpen] = useState(false)
-  const [vehiclesOpen, setVehiclesOpen] = useState(false)
   const [photoEntry, setPhotoEntry] = useState<string | null>(null)
   const [qrPass, setQrPass] = useState<GuestPass | null>(null)
   const [societyName, setSocietyName] = useState('')
   const [flatLabel, setFlatLabel] = useState('')
-  const onPassCreatedRef = useRef<((pass: GuestPass) => void) | null>(null)
   const onPassLabels = useCallback((society: string, flat: string) => {
     setSocietyName(society)
     setFlatLabel(flat)
@@ -88,34 +80,7 @@ export function ResidentConsoleScreen() {
     <View style={styles.root}>
       <ScreenShell
         title={shellTitle}
-        showAccountControl
-        accountSheetOpen={accountOpen}
-        onAccountSheetOpenChange={setAccountOpen}
-        onSignOut={() => void auth.logout().then(() => router.replace('/login'))}
-        sheets={
-          <>
-            <MyFlatVehiclesSheet open={vehiclesOpen} onClose={() => setVehiclesOpen(false)} />
-            <CreateGuestPassSheet
-              open={passesCreateOpen}
-              onClose={() => setPassesCreateOpen(false)}
-              onCreated={(pass) => onPassCreatedRef.current?.(pass)}
-            />
-            <VisitorPhotoSheet
-              open={Boolean(photoEntry)}
-              entryId={photoEntry}
-              onClose={() => setPhotoEntry(null)}
-              loadPhoto={(id) => gate.fetchEntryPhotoUri(id)}
-              evictPhoto={(id) => gate.evictPhoto(id)}
-            />
-            <GuestPassQrSheet
-              open={Boolean(qrPass)}
-              pass={qrPass}
-              societyName={societyName}
-              flatLabel={flatLabel}
-              onClose={() => setQrPass(null)}
-            />
-          </>
-        }
+        showAccount
         footer={<FloatingTabBar items={items} activeId={tab} onSelect={setTab} />}
       >
         {tab === 'home' ? (
@@ -127,8 +92,6 @@ export function ResidentConsoleScreen() {
             onViewAll={() => setTab('alerts')}
             onGuestPasses={() => setTab('passes')}
             onCommunity={() => setTab('community')}
-            onAccountTheme={() => setAccountOpen(true)}
-            onOpenVehicles={() => setVehiclesOpen(true)}
             onOpenPhoto={(entryId) => setPhotoEntry(entryId)}
           />
         ) : null}
@@ -146,8 +109,6 @@ export function ResidentConsoleScreen() {
         {tab === 'passes' ? (
           <ResidentPassesTab
             active={tab === 'passes'}
-            onCreateOpen={() => setPassesCreateOpen(true)}
-            onPassCreatedRef={onPassCreatedRef}
             onOpenQr={setQrPass}
             onLabels={onPassLabels}
           />
@@ -167,6 +128,20 @@ export function ResidentConsoleScreen() {
           setTab('alerts')
           setBannerEntry(null)
         }}
+      />
+      <VisitorPhotoModal
+        open={Boolean(photoEntry)}
+        entryId={photoEntry}
+        onClose={() => setPhotoEntry(null)}
+        loadPhoto={(id) => gate.fetchEntryPhotoUri(id)}
+        evictPhoto={(id) => gate.evictPhoto(id)}
+      />
+      <GuestPassQrModal
+        open={Boolean(qrPass)}
+        pass={qrPass}
+        societyName={societyName}
+        flatLabel={flatLabel}
+        onClose={() => setQrPass(null)}
       />
     </View>
   )

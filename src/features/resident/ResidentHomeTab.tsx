@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { useRouter } from 'expo-router'
 import type { GateEntry } from '@/core/api/gateSchemas'
 import { PendingGateSpotlight } from '@/design-system/primitives/PendingGateSpotlight'
 import { Stack } from '@/design-system/primitives/Stack'
@@ -14,8 +15,6 @@ type Props = {
   onViewAll: () => void
   onGuestPasses: () => void
   onCommunity: () => void
-  onAccountTheme: () => void
-  onOpenVehicles: () => void
   onOpenPhoto: (entryId: string) => void
   decide: (entryId: string, status: 'APPROVED' | 'DENIED' | 'LEAVE_AT_GATE') => Promise<GateEntry>
   sheenToken: number
@@ -27,13 +26,12 @@ export function ResidentHomeTab({
   onViewAll,
   onGuestPasses,
   onCommunity,
-  onAccountTheme,
-  onOpenVehicles,
   onOpenPhoto,
   decide,
   sheenToken,
 }: Props) {
   const { t } = useTranslation()
+  const router = useRouter()
   const [index, setIndex] = useState(0)
   const [approveOkById, setApproveOkById] = useState<Record<string, boolean>>({})
 
@@ -74,10 +72,14 @@ export function ResidentHomeTab({
         onGateAlerts={onViewAll}
         onGuestPasses={onGuestPasses}
         onCommunity={onCommunity}
-        onAccountTheme={onAccountTheme}
+        onAccountTheme={() => router.push('/account')}
       />
       <DailyHelpTodayCard />
-      <TactileButton variant="ghost" label={t('vehicles.myFlatCta')} onPress={onOpenVehicles} />
+      <TactileButton
+        variant="ghost"
+        label={t('vehicles.myFlatCta')}
+        onPress={() => router.push('/(resident)/vehicles')}
+      />
     </Stack>
   )
 }

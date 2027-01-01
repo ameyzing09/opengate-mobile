@@ -8,7 +8,7 @@ import { ScreenShell } from '@/design-system/primitives/ScreenShell'
 import { SegmentedControl } from '@/design-system/primitives/SegmentedControl'
 import { PillInput } from '@/design-system/primitives/PillInput'
 import { TactileButton } from '@/design-system/primitives/TactileButton'
-import { QrScannerSheet } from '@/features/onboarding/QrScannerSheet'
+import { QrScannerModal } from '@/features/auth/QrScannerModal'
 import { ActivatePendingView } from '@/features/onboarding/ActivatePendingView'
 import {
   submitActivateInvite,
@@ -95,11 +95,7 @@ export function ActivateScreen() {
   }
 
   return (
-    <ScreenShell
-      title={t('mobile.activate.title')}
-      onBack={() => router.replace('/login')}
-      sheets={<QrScannerSheet open={qrOpen} onClose={() => setQrOpen(false)} onScan={onScan} />}
-    >
+    <ScreenShell title={t('mobile.activate.title')} onBack={() => router.replace('/login')}>
       <SegmentedControl
         options={[
           { value: 'invite' as const, label: t('mobile.activate.segmentInvite') },
@@ -173,6 +169,7 @@ export function ActivateScreen() {
           })()
         }}
       />
+      <QrScannerModal open={qrOpen} onClose={() => setQrOpen(false)} onScan={onScan} />
     </ScreenShell>
   )
 }

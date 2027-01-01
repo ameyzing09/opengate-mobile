@@ -11,7 +11,7 @@ import { TactileButton } from '@/design-system/primitives/TactileButton'
 import { formatFlatLabel } from '@/core/gate/formatFlatLabel'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies, tabularNums } from '@/design-system/tokens'
-import { PassQrScannerModal } from '@/features/guard/tools/PassQrScannerModal'
+import { QrScannerModal } from '@/features/auth/QrScannerModal'
 import { useServices } from '@/providers/ServicesProvider'
 
 export function GuardDailyHelpPanel() {
@@ -150,7 +150,7 @@ export function GuardDailyHelpPanel() {
           ))
         )}
       </SurfaceCard>
-      <PassQrScannerModal open={scannerOpen} onClose={() => setScannerOpen(false)} onScan={(raw) => void submitToken(raw)} />
+      <QrScannerModal open={scannerOpen} onClose={() => setScannerOpen(false)} onScan={(raw) => void submitToken(raw)} />
     </>
   )
 }

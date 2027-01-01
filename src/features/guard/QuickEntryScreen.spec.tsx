@@ -1,35 +1,20 @@
 import React from 'react'
 import { render } from '@testing-library/react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
-import { QuickEntrySheet } from '@/features/guard/QuickEntrySheet'
+import { QuickEntryScreen } from '@/features/guard/QuickEntryScreen'
 import { ThemeProvider } from '@/design-system/ThemeProvider'
 import '@/i18n'
+
+jest.mock('expo-router', () => ({
+  router: { push: jest.fn(), back: jest.fn(), canGoBack: () => true, replace: jest.fn() },
+  useRouter: () => ({ push: jest.fn(), back: jest.fn(), replace: jest.fn(), canGoBack: () => true }),
+}))
 
 jest.mock('react-native-reanimated', () => {
   const { View } = require('react-native') as typeof import('react-native')
   return {
     __esModule: true,
     default: { View, createAnimatedComponent: (c: unknown) => c },
-    useBottomSheetSpringConfigs: () => ({}),
-  }
-})
-
-jest.mock('@gorhom/bottom-sheet', () => {
-  const ReactLib = require('react') as typeof import('react')
-  const { View, TextInput } = require('react-native') as typeof import('react-native')
-  const BottomSheet = ReactLib.forwardRef((props: { children?: React.ReactNode }, _ref: unknown) =>
-    ReactLib.createElement(View, null, props.children),
-  )
-  BottomSheet.displayName = 'BottomSheet'
-  return {
-    __esModule: true,
-    default: BottomSheet,
-    BottomSheetBackdrop: View,
-    BottomSheetScrollView: View,
-    BottomSheetView: View,
-    BottomSheetFooter: View,
-    BottomSheetTextInput: TextInput,
-    useBottomSheetSpringConfigs: () => ({}),
   }
 })
 
@@ -47,6 +32,11 @@ jest.mock('expo-camera', () => {
   }
 })
 
+jest.mock('expo-linear-gradient', () => {
+  const { View } = require('react-native') as typeof import('react-native')
+  return { LinearGradient: View }
+})
+
 jest.mock('lucide-react-native', () => {
   const ReactLib = require('react') as typeof import('react')
   const { View } = require('react-native') as typeof import('react-native')
@@ -54,8 +44,8 @@ jest.mock('lucide-react-native', () => {
   return new Proxy({}, { get: () => icon })
 })
 
-jest.mock('@/features/guard/useQuickEntrySheet', () => ({
-  useQuickEntrySheet: () => ({
+jest.mock('@/features/guard/useQuickEntry', () => ({
+  useQuickEntry: () => ({
     entryType: 'DELIVERY',
     setEntryType: jest.fn(),
     wings: ['B'],
@@ -93,11 +83,9 @@ function wrap(ui: React.ReactElement) {
   )
 }
 
-describe('QuickEntrySheet', () => {
+describe('QuickEntryScreen', () => {
   it('shows localized delivery labels, photo preview, and all entry types', async () => {
-    const { getByText, queryByText, getByTestId } = await wrap(
-      <QuickEntrySheet open onClose={jest.fn()} onLogged={jest.fn()} />,
-    )
+    const { getByText, queryByText, getByTestId } = await wrap(<QuickEntryScreen />)
     expect(getByText('Swiggy')).toBeTruthy()
     expect(queryByText(/deliveryPartner\./)).toBeNull()
     expect(getByTestId('gate-photo-preview')).toBeTruthy()
