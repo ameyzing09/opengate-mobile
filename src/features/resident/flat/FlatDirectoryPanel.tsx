@@ -60,7 +60,7 @@ export function FlatDirectoryPanel() {
   }
 
   if (loading) return <SkeletonList count={4} />
-  if (error) {
+  if (error && !flat) {
     return (
       <Stack gap="control">
         <Text accessibilityRole="alert" style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>
@@ -75,6 +75,11 @@ export function FlatDirectoryPanel() {
   return (
     <ScrollView style={{ flex: 1 }}>
       <Stack gap="section">
+        {error ? (
+          <Text accessibilityRole="alert" style={{ color: tokens.danger, fontFamily: fontFamilies.medium }}>
+            {error}
+          </Text>
+        ) : null}
         <SurfaceCard>
           <Text style={[tabularNums, { color: tokens.textPrimary, fontFamily: fontFamilies.semiBold }]}>
             {t('flatKyc.flatLabel', { flat: `${flat.wing}-${flat.flatNumber}` })}

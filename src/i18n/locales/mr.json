@@ -1021,7 +1021,8 @@
       "leaseEmail": "भाडेकरू ईमेल (ऐच्छिक)",
       "selectLease": "कराराशी जोडा (ऐच्छिक)",
       "noLease": "करार नाही",
-      "invalidDates": "करार तारखा YYYY-MM-DD स्वरूपात असाव्यात."
+      "invalidDates": "करार तारखा YYYY-MM-DD स्वरूपात असाव्यात.",
+      "leaseEndAfterStart": "करार समाप्ती तारीख सुरुवातीच्या तारखेनंतर असावी."
     },
     "accounts": {
       "tabDues": "माझी देणी",

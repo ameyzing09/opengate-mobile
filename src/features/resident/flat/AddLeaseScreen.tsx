@@ -29,6 +29,10 @@ export function AddLeaseScreen() {
       setError(t('mobile.kyc.invalidDates'))
       return
     }
+    if (!(leaseEndDate.trim() > leaseStartDate.trim())) {
+      setError(t('mobile.kyc.leaseEndAfterStart'))
+      return
+    }
     setSaving(true)
     setError(null)
     try {

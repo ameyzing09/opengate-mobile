@@ -1021,7 +1021,8 @@
       "leaseEmail": "Tenant email (optional)",
       "selectLease": "Link to lease (optional)",
       "noLease": "No lease",
-      "invalidDates": "Lease dates must use YYYY-MM-DD."
+      "invalidDates": "Lease dates must use YYYY-MM-DD.",
+      "leaseEndAfterStart": "Lease end date must be after the start date."
     },
     "accounts": {
       "tabDues": "My Dues",

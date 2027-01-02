@@ -37,7 +37,8 @@ export function SocietyDocsPanel() {
 
   const refresh = useCallback(async () => {
     try {
-      setDocs(await handover.listPublicDocuments(category))
+      const rows = await handover.listPublicDocuments(category)
+      setDocs(rows.filter((doc) => doc.visibility === 'PUBLIC' && !doc.isArchived))
       setError(null)
     } catch (err) {
       setError(getApiErrorMessage(err))

@@ -257,6 +257,21 @@ function walkAppFiles(dir: string): string[] {
 
 const appFiles = walkAppFiles(APP_ROOT)
 
+function assertThinResidentRoutes(relatives: string[]) {
+  const banned =
+    /\b(useState|useEffect|useCallback|useMemo|useServices|fetch\(|axios|XMLHttpRequest)\b/
+  for (const relative of relatives) {
+    const filePath = path.join(APP_ROOT, relative)
+    expect(fs.existsSync(filePath)).toBe(true)
+    const text = fs.readFileSync(filePath, 'utf8')
+    expect(text).not.toMatch(banned)
+    expect(text).toMatch(/export default function/)
+    expect(text.split(/\n/).length).toBeLessThanOrEqual(12)
+    expect(relative.startsWith('(resident)/')).toBe(true)
+  }
+  expect(fs.existsSync(path.join(__dirname, '../app'))).toBe(false)
+}
+
 function renderRoute(Route: React.ComponentType) {
   return render(
     <SafeAreaProvider>
@@ -283,22 +298,19 @@ describe('Expo Router app/ hygiene', () => {
       '(resident)/services.tsx',
       '(resident)/raise-ticket.tsx',
       '(resident)/book-amenity.tsx',
+    ]
+    assertThinResidentRoutes(slice3a)
+  })
+
+  it('keeps Slice 3B resident routes thin with zero business logic', () => {
+    const slice3b = [
       '(resident)/my-flat.tsx',
       '(resident)/flat-directory-form.tsx',
       '(resident)/add-lease.tsx',
       '(resident)/upload-kyc.tsx',
       '(resident)/accounts-docs.tsx',
     ]
-    const banned =
-      /\b(useState|useEffect|useCallback|useMemo|useServices|fetch\(|axios|XMLHttpRequest)\b/
-    for (const relative of slice3a) {
-      const filePath = path.join(APP_ROOT, relative)
-      expect(fs.existsSync(filePath)).toBe(true)
-      const text = fs.readFileSync(filePath, 'utf8')
-      expect(text).not.toMatch(banned)
-      expect(text).toMatch(/export default function/)
-      expect(text.split(/\n/).length).toBeLessThanOrEqual(12)
-    }
+    assertThinResidentRoutes(slice3b)
   })
 
   it.each(appFiles.map((file) => [path.relative(APP_ROOT, file), file] as const))(

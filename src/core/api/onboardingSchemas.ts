@@ -100,7 +100,7 @@ export const revokeFamilyInviteSchema = z.object({
 })
 
 export function clampFamilyMaxUses(value?: number): number {
-  if (value === undefined) return FAMILY_INVITE_MAX_USES_DEFAULT
+  if (value === undefined || Number.isNaN(value)) return FAMILY_INVITE_MAX_USES_DEFAULT
   return Math.min(
     FAMILY_INVITE_MAX_USES_MAX,
     Math.max(FAMILY_INVITE_MAX_USES_MIN, Math.trunc(value)),

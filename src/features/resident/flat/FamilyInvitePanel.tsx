@@ -32,6 +32,7 @@ export function FamilyInvitePanel() {
   const { tokens } = useTheme()
   const { familyInvites } = useServices()
   const exportRef = useRef<Svg>(null)
+  const savingRef = useRef(false)
   const [rows, setRows] = useState<FamilyInvite[]>([])
   const [created, setCreated] = useState<CreatedFamilyInvite | null>(null)
   const [maxUses, setMaxUses] = useState(FAMILY_INVITE_MAX_USES_DEFAULT)
@@ -57,6 +58,8 @@ export function FamilyInvitePanel() {
   useEffect(() => { void refresh() }, [refresh])
 
   const generate = async () => {
+    if (savingRef.current) return
+    savingRef.current = true
     setSaving(true)
     setError(null)
     try {
@@ -65,6 +68,7 @@ export function FamilyInvitePanel() {
     } catch (err) {
       setError(getApiErrorMessage(err))
     } finally {
+      savingRef.current = false
       setSaving(false)
     }
   }

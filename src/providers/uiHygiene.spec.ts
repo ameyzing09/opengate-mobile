@@ -161,4 +161,60 @@ describe('UI hygiene (screens, tokens, zero bottom sheets)', () => {
     }
     expect(violations).toEqual([])
   })
+
+  it('keeps Slice 3B production files inside the same hygiene gates', () => {
+    const slice3b = [
+      'core/directory/DirectoryService.ts',
+      'core/directory/directorySchemas.ts',
+      'core/onboarding/FamilyInviteService.ts',
+      'core/kyc/KycService.ts',
+      'core/kyc/kycUpload.ts',
+      'core/kyc/kycSchemas.ts',
+      'core/ledger/LedgerService.ts',
+      'core/ledger/ledgerSchemas.ts',
+      'core/ledger/formatInrFromPaise.ts',
+      'core/handover/HandoverService.ts',
+      'core/handover/handoverSchemas.ts',
+      'core/http/parseListPayload.ts',
+      'features/resident/shared/AuthenticatedDocumentModal.tsx',
+      'features/resident/flat/MyFlatKycScreen.tsx',
+      'features/resident/flat/FlatDirectoryPanel.tsx',
+      'features/resident/flat/FlatDirectoryFormScreen.tsx',
+      'features/resident/flat/FlatDirectoryItemCard.tsx',
+      'features/resident/flat/FamilyInvitePanel.tsx',
+      'features/resident/flat/FamilyInviteQrModal.tsx',
+      'features/resident/flat/shareFamilyInvite.ts',
+      'features/resident/flat/TenantKycPanel.tsx',
+      'features/resident/flat/AddLeaseScreen.tsx',
+      'features/resident/flat/UploadKycScreen.tsx',
+      'features/resident/flat/kycFilePick.ts',
+      'features/resident/accounts/AccountsDocsScreen.tsx',
+      'features/resident/accounts/MyDuesPanel.tsx',
+      'features/resident/accounts/SocietyFinancesPanel.tsx',
+      'features/resident/accounts/SocietyDocsPanel.tsx',
+    ]
+    const hex = /#[0-9a-fA-F]{3,8}\b/
+    const magic = /\b(?:minHeight|minWidth|height|width)\s*:\s*44\b/
+    const banned = /: any\b|as any\b|@ts-ignore|@ts-expect-error|eslint-disable/
+    const sheetLib = ['@gorhom', 'bottom-sheet'].join('/')
+    for (const relative of slice3b) {
+      const file = path.join(SRC, relative)
+      expect(fs.existsSync(file)).toBe(true)
+      const text = fs.readFileSync(file, 'utf8')
+      const lines = text.split(/\n/).length
+      expect(lines).toBeLessThanOrEqual(relative.startsWith('design-system/primitives/') ? 150 : 200)
+      expect(text.includes(sheetLib)).toBe(false)
+      expect(/Sheet\.tsx$/.test(relative)).toBe(false)
+      expect(banned.test(text)).toBe(false)
+      expect(text.includes('Loading...')).toBe(false)
+      if (relative.startsWith('features/')) {
+        expect(hex.test(text)).toBe(false)
+        expect(magic.test(text)).toBe(false)
+      }
+      if (relative.startsWith('core/')) {
+        expect(/from\s+['"]react['"]/.test(text)).toBe(false)
+        expect(/from\s+['"]react-native['"]/.test(text)).toBe(false)
+      }
+    }
+  })
 })
