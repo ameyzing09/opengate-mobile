@@ -60,6 +60,11 @@ jest.mock('expo-linear-gradient', () => {
   return { LinearGradient: View }
 })
 
+jest.mock('expo-blur', () => {
+  const { View } = require('react-native') as typeof import('react-native')
+  return { BlurView: View }
+})
+
 jest.mock('lucide-react-native', () => {
   const ReactLib = require('react') as typeof import('react')
   const { View } = require('react-native') as typeof import('react-native')
@@ -155,6 +160,24 @@ const mockServices: AppServices = {
     create: jest.fn(),
     remove: jest.fn(),
   },
+  notices: { list: jest.fn().mockResolvedValue([]), markRead: jest.fn() },
+  polls: { list: jest.fn().mockResolvedValue([]), vote: jest.fn() },
+  helpdesk: {
+    listTickets: jest.fn().mockResolvedValue([]),
+    uploadPhoto: jest.fn(),
+    createTicket: jest.fn(),
+    cancelTicket: jest.fn(),
+    rateTicket: jest.fn(),
+    getPhotoUrl: jest.fn(),
+    fetchPhotoUri: jest.fn(),
+    evictPhoto: jest.fn(),
+  },
+  amenities: {
+    listAmenities: jest.fn().mockResolvedValue([]),
+    listBookings: jest.fn().mockResolvedValue([]),
+    createBooking: jest.fn(),
+    cancelBooking: jest.fn(),
+  },
 } as unknown as AppServices
 
 jest.mock('@/providers/ServicesProvider', () => ({
@@ -202,6 +225,25 @@ describe('Expo Router app/ hygiene', () => {
     expect(fs.existsSync(path.join(__dirname, '../app'))).toBe(false)
   })
 
+  it('keeps Slice 3A resident routes thin with zero business logic', () => {
+    const slice3a = [
+      '(resident)/notices-polls.tsx',
+      '(resident)/services.tsx',
+      '(resident)/raise-ticket.tsx',
+      '(resident)/book-amenity.tsx',
+    ]
+    const banned =
+      /\b(useState|useEffect|useCallback|useMemo|useServices|fetch\(|axios|XMLHttpRequest)\b/
+    for (const relative of slice3a) {
+      const filePath = path.join(APP_ROOT, relative)
+      expect(fs.existsSync(filePath)).toBe(true)
+      const text = fs.readFileSync(filePath, 'utf8')
+      expect(text).not.toMatch(banned)
+      expect(text).toMatch(/export default function/)
+      expect(text.split(/\n/).length).toBeLessThanOrEqual(12)
+    }
+  })
+
   it.each(appFiles.map((file) => [path.relative(APP_ROOT, file), file] as const))(
     '%s imports and default-exports a route component',
     (_relative, filePath) => {
@@ -222,6 +264,10 @@ describe('Expo Router boot render smoke', () => {
     ['account', '../../app/account'],
     ['vehicles', '../../app/(resident)/vehicles'],
     ['create-pass', '../../app/(resident)/create-pass'],
+    ['notices-polls', '../../app/(resident)/notices-polls'],
+    ['services', '../../app/(resident)/services'],
+    ['raise-ticket', '../../app/(resident)/raise-ticket'],
+    ['book-amenity', '../../app/(resident)/book-amenity'],
     ['quick-entry', '../../app/(guard)/quick-entry'],
   ] as const)('mounts %s route', async (_name, modulePath) => {
     const Route = require(modulePath).default as React.ComponentType

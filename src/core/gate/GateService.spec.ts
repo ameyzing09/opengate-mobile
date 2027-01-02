@@ -2,6 +2,7 @@ jest.mock('expo-crypto', () => ({
   randomUUID: () => 'aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee',
 }))
 
+import { File, Paths } from 'expo-file-system'
 import { GateService } from '@/core/gate/GateService'
 import type { IAuthenticatedMediaCache } from '@/core/interfaces/IAuthenticatedMediaCache'
 import type { IAuthSessionStore } from '@/core/interfaces/IAuthSessionStore'
@@ -12,6 +13,7 @@ import type { IPhotoCompressionService } from '@/core/interfaces/IPhotoCompressi
 import { ApiRequestError } from '@/core/http/apiErrorMessage'
 import { mergeGateEntries } from '@/core/gate/mergeGateEntries'
 import { FlatDirectoryCacheService } from '@/core/gate/FlatDirectoryCacheService'
+import { seedUploadFile } from '@/core/http/seedUploadFile.fixture'
 
 const society = { baseUrl: 'https://api.example.com', societyCode: 'D', societyName: 'D', defaultLocale: 'en', selfRegistrationEnabled: true }
 
@@ -33,6 +35,7 @@ function entry(overrides: Record<string, unknown> = {}) {
 
 describe('GateService', () => {
   it('uploads photo then creates entry when online', async () => {
+    await seedUploadFile('c.jpg')
     const http: IHttpClient = {
       request: jest.fn(async (path: string) => {
         if (path.endsWith('/photos')) return { photoObjectKey: 'photo-key' }
@@ -224,7 +227,11 @@ function buildGate(
     clearSociety: jest.fn(),
   }
   const photo: IPhotoCompressionService = {
-    compressImageForUpload: jest.fn().mockResolvedValue({ uri: 'file:///c.jpg', name: 'c.jpg', type: 'image/jpeg' }),
+    compressImageForUpload: jest.fn().mockImplementation(async () => ({
+      uri: new File(Paths.cache, 'c.jpg').uri,
+      name: 'c.jpg',
+      type: 'image/jpeg',
+    })),
   }
   const media: IAuthenticatedMediaCache = {
     resolveAuthenticatedUri: jest.fn(),

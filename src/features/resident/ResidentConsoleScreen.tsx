@@ -1,27 +1,24 @@
 import { useCallback, useMemo, useState } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { Bell, Home, Ticket, Users } from 'lucide-react-native'
 import { NotificationFeedbackType, notificationAsync } from 'expo-haptics'
 import { useServices } from '@/providers/ServicesProvider'
 import { ScreenShell } from '@/design-system/primitives/ScreenShell'
 import { FloatingTabBar } from '@/design-system/primitives/FloatingTabBar'
-import { SurfaceCard } from '@/design-system/primitives/SurfaceCard'
 import { ResidentHomeTab } from '@/features/resident/ResidentHomeTab'
+import { ResidentCommunityTab } from '@/features/resident/community/ResidentCommunityTab'
 import { ResidentPassesTab } from '@/features/resident/passes/ResidentPassesTab'
 import { ResidentGateAlertsTab } from '@/features/resident/ResidentGateAlertsTab'
 import { GateForegroundArrivalBanner } from '@/features/resident/GateForegroundArrivalBanner'
 import { useResidentGateFeed } from '@/features/resident/useResidentGateFeed'
 import { VisitorPhotoModal } from '@/features/resident/VisitorPhotoModal'
 import { GuestPassQrModal } from '@/features/resident/passes/GuestPassQrModal'
-import { useTheme } from '@/design-system/ThemeProvider'
-import { fontFamilies } from '@/design-system/tokens'
 import type { GateEntry } from '@/core/api/gateSchemas'
 import type { GuestPass } from '@/core/passes/passSchemas'
 
 export function ResidentConsoleScreen() {
   const { t } = useTranslation()
-  const { tokens } = useTheme()
   const { gate } = useServices()
   const [tab, setTab] = useState('home')
   const [bannerEntry, setBannerEntry] = useState<GateEntry | null>(null)
@@ -113,13 +110,7 @@ export function ResidentConsoleScreen() {
             onLabels={onPassLabels}
           />
         ) : null}
-        {tab === 'community' ? (
-          <SurfaceCard>
-            <Text style={{ fontFamily: fontFamilies.regular, color: tokens.textMuted }}>
-              {t('mobile.resident.sliceStub')}
-            </Text>
-          </SurfaceCard>
-        ) : null}
+        {tab === 'community' ? <ResidentCommunityTab /> : null}
       </ScreenShell>
       <GateForegroundArrivalBanner
         entry={bannerEntry}

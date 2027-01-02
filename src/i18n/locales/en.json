@@ -959,6 +959,19 @@
       "communityTab": "Community",
       "sliceStub": "Coming in a later slice."
     },
+    "community": {
+      "noticesPollsSubtitle": "Circulars and society polls",
+      "servicesSubtitle": "Helpdesk tickets and amenity bookings",
+      "flatKycSubtitle": "Household, KYC, and flat details",
+      "accountsSubtitle": "Dues, NOC, and society documents",
+      "slice3b": "Slice 3B",
+      "hubCounts": "{{unread}} unread · {{polls}} active",
+      "openTickets": "{{count}} open",
+      "pinned": "Pinned",
+      "bookSlot": "+ Book slot",
+      "endSlot": "Until",
+      "noticeDetail": "Notice"
+    },
     "home": {
       "residentTitle": "Home",
       "guardTitle": "Gate",

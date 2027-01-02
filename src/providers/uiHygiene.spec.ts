@@ -72,6 +72,70 @@ describe('UI hygiene (screens, tokens, zero bottom sheets)', () => {
     expect(violations).toEqual([])
   })
 
+  it('features avoid hardcoded touch-target magic literal 44', () => {
+    const violations: string[] = []
+    const magic = /\b(?:minHeight|minWidth|height|width)\s*:\s*44\b/
+    for (const file of srcFiles) {
+      const featurePath = featuresRel(file)
+      if (!featurePath || isTestFile(file)) continue
+      const text = fs.readFileSync(file, 'utf8')
+      if (magic.test(text)) violations.push(featurePath)
+    }
+    expect(violations).toEqual([])
+  })
+
+  it('features never render bare Loading... strings', () => {
+    const violations: string[] = []
+    for (const file of srcFiles) {
+      const featurePath = featuresRel(file)
+      if (!featurePath || isTestFile(file)) continue
+      const text = fs.readFileSync(file, 'utf8')
+      if (text.includes('Loading...')) violations.push(featurePath)
+    }
+    expect(violations).toEqual([])
+  })
+
+  it('core modules never import React or React Native UI', () => {
+    const violations: string[] = []
+    const uiNames = new Set([
+      'View',
+      'Text',
+      'Pressable',
+      'ScrollView',
+      'Modal',
+      'StyleSheet',
+      'Image',
+      'TextInput',
+      'ActivityIndicator',
+      'FlatList',
+      'SectionList',
+      'TouchableOpacity',
+      'KeyboardAvoidingView',
+    ])
+    for (const file of srcFiles) {
+      const r = relSrc(file)
+      if (!r.startsWith('core/') || isTestFile(file)) continue
+      const text = fs.readFileSync(file, 'utf8')
+      if (/from\s+['"]react['"]/.test(text) || /from\s+['"]react\//.test(text)) {
+        violations.push(`${r}: react`)
+      }
+      const rnImport = text.match(/import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+['"]react-native['"]/)
+      if (/from\s+['"]react-native['"]/.test(text) && !rnImport) {
+        violations.push(`${r}: react-native`)
+        continue
+      }
+      if (!rnImport) continue
+      const imported = rnImport[1]
+        .split(',')
+        .map((part) => part.trim().split(/\s+as\s+/)[0]?.replace(/^type\s+/, '') ?? '')
+        .filter((name) => name.length > 0)
+      if (imported.some((name) => uiNames.has(name))) {
+        violations.push(`${r}: react-native UI`)
+      }
+    }
+    expect(violations).toEqual([])
+  })
+
   it('source and app avoid any-casts and lint suppression without linked rationale', () => {
     const violations: string[] = []
     const banned = /: any\b|as any\b|@ts-ignore|@ts-expect-error|eslint-disable/

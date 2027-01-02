@@ -14,6 +14,7 @@ type NestErrorBody = {
   message?: string | string[]
   statusCode?: number
   error?: string
+  code?: string
 }
 
 function collectMessage(body: NestErrorBody): string | null {
@@ -39,8 +40,14 @@ export function parseApiErrorMessage(status: number, raw: string): ApiRequestErr
   try {
     const parsed = JSON.parse(raw) as NestErrorBody
     const msg = collectMessage(parsed)
+    const code = typeof parsed.code === 'string' && parsed.code.trim().length > 0
+      ? parsed.code.trim()
+      : undefined
     if (msg) {
-      return new ApiRequestError(msg, status)
+      return new ApiRequestError(msg, status, code)
+    }
+    if (code) {
+      return new ApiRequestError('Request failed — try again.', status, code)
     }
   } catch {
     if (raw.trim().length > 0) {
@@ -62,6 +69,52 @@ export function offlineApiError(): ApiRequestError {
 
 export function timeoutApiError(): ApiRequestError {
   return new ApiRequestError('Request timed out — try again.', null, 'TIMEOUT')
+}
+
+export function fetchFailureError(error: unknown): ApiRequestError {
+  if (isTimeoutFetchFailure(error)) {
+    return timeoutApiError()
+  }
+  if (isOfflineFetchFailure(error)) {
+    return offlineApiError()
+  }
+  return new ApiRequestError('Request failed — try again.', null)
+}
+
+function fetchFailureMessage(error: unknown): string {
+  if (!(error instanceof Error)) {
+    return ''
+  }
+  const cause = error.cause instanceof Error ? error.cause.message : ''
+  return `${error.message} ${cause}`.toLowerCase()
+}
+
+function isTimeoutFetchFailure(error: unknown): boolean {
+  if (error instanceof Error && error.name === 'AbortError') {
+    return true
+  }
+  return fetchFailureMessage(error).includes('aborted')
+}
+
+function isOfflineFetchFailure(error: unknown): boolean {
+  const message = fetchFailureMessage(error)
+  if (
+    message.includes('formdata') ||
+    message.includes('blob') ||
+    message.includes('bodyinit')
+  ) {
+    return false
+  }
+  if (!(error instanceof Error)) {
+    return true
+  }
+  return (
+    error.name === 'FetchError' ||
+    message.startsWith('fetch failed:') ||
+    message.includes('network request failed') ||
+    message.includes('failed to fetch') ||
+    message.includes('network error')
+  )
 }
 
 export function getApiErrorMessage(error: unknown): string {
