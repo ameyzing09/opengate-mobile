@@ -970,7 +970,10 @@
       "pinned": "पिन किया",
       "bookSlot": "+ स्लॉट बुक करें",
       "endSlot": "तक",
-      "noticeDetail": "सूचना"
+      "noticeDetail": "सूचना",
+      "householdCount": "{{count}} सदस्य",
+      "duesSettled": "{{amount}} चुकता",
+      "duesDue": "{{amount}} बकाया"
     },
     "home": {
       "residentTitle": "होम",
@@ -984,6 +987,52 @@
     "errors": {
       "generic": "कुछ गलत हुआ। फिर कोशिश करें।",
       "contactRequired": "मोबाइल नंबर या ईमेल दर्ज करें।"
+    },
+    "flatKyc": {
+      "tabDirectory": "डायरेक्टरी",
+      "tabFamilyQr": "परिवार QR",
+      "tabTenantKyc": "किरायेदार और KYC",
+      "invalidVaccinationDate": "टीकाकरण तिथि YYYY-MM-DD प्रारूप में होनी चाहिए।"
+    },
+    "familyInvite": {
+      "explain": "मुख्य निवासी 24 घंटे के लिए परिवार को आमंत्रित कर सकते हैं। एक बार वाला कोड या QR साझा करें।",
+      "maxUses": "अनुमत उपयोग",
+      "generate": "परिवार कोड बनाएँ",
+      "rawCode": "एक बार वाला परिवार कोड",
+      "share": "परिवार QR साझा करें",
+      "shareText": "परिवार कोड साझा करें",
+      "shareBody": "OpenGate परिवार जॉइन कोड: {{code}}",
+      "shareFailed": "परिवार कोड साझा नहीं हो सका।",
+      "revoke": "रद्द करें",
+      "confirmRevoke": "रद्द करने की पुष्टि करें",
+      "empty": "कोई सक्रिय परिवार आमंत्रण नहीं।",
+      "uses": "{{used}} / {{max}} उपयोग",
+      "expires": "समाप्ति {{when}}",
+      "qrLabel": "परिवार जॉइन QR",
+      "enlarge": "परिवार QR बड़ा करें"
+    },
+    "kyc": {
+      "addLease": "+ किरायेदार पट्टा जोड़ें",
+      "uploadDoc": "+ KYC दस्तावेज़ अपलोड करें",
+      "takePhoto": "फ़ोटो लें",
+      "pickFile": "PDF / छवि चुनें",
+      "upload": "अपलोड करें",
+      "unsupportedType": "केवल PDF, JPEG, PNG और WebP फ़ाइलें मान्य हैं।",
+      "leaseEmail": "किरायेदार ईमेल (वैकल्पिक)",
+      "selectLease": "पट्टे से जोड़ें (वैकल्पिक)",
+      "noLease": "कोई पट्टा नहीं",
+      "invalidDates": "पट्टा तिथियाँ YYYY-MM-DD प्रारूप में होनी चाहिए।"
+    },
+    "accounts": {
+      "tabDues": "मेरे बकाया",
+      "tabFinances": "वित्त",
+      "tabDocs": "सोसाइटी दस्तावेज़",
+      "totalBilled": "कुल बिल",
+      "totalPaid": "कुल भुगतान",
+      "openPdf": "PDF खोलें / साझा करें",
+      "documentTitle": "दस्तावेज़",
+      "allCategories": "सभी",
+      "mimeBadge": "{{mime}}"
     }
   }
 }

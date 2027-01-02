@@ -22,6 +22,10 @@ FormData.prototype.append = function appendUploadPart(
     originalFormDataAppend.call(this, name, blob, fileName ?? maybeFile.name)
     return
   }
+  if (typeof value === 'string') {
+    originalFormDataAppend.call(this, name, new Blob([value], { type: 'text/plain' }), fileName)
+    return
+  }
   originalFormDataAppend.call(this, name, value, fileName)
 }
 

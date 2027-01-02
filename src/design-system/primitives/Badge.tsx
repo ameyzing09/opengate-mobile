@@ -1,6 +1,6 @@
 import { StyleSheet, Text, View } from 'react-native'
 import { useTheme } from '@/design-system/ThemeProvider'
-import { fontFamilies } from '@/design-system/tokens'
+import { fontFamilies, tabularNums } from '@/design-system/tokens'
 
 export type BadgeTone = 'neutral' | 'accent' | 'success' | 'warning' | 'danger'
 
@@ -12,7 +12,7 @@ export function Badge({ label, tone = 'neutral' }: Props) {
 
   return (
     <View style={[styles.wrap, { backgroundColor: palette.bg, borderColor: palette.border }]}>
-      <Text style={[styles.text, { color: palette.fg }]}>{label}</Text>
+      <Text style={[styles.text, tabularNums, { color: palette.fg }]}>{label}</Text>
     </View>
   )
 }

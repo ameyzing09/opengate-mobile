@@ -6,6 +6,7 @@ import { Stack } from '@/design-system/primitives/Stack'
 import { SurfaceCard } from '@/design-system/primitives/SurfaceCard'
 import { useTheme } from '@/design-system/ThemeProvider'
 import { fontFamilies, type IconBadgeTone } from '@/design-system/tokens'
+import type { BadgeTone } from '@/design-system/primitives/Badge'
 
 type Props = {
   title: string
@@ -13,6 +14,7 @@ type Props = {
   icon: LucideIcon
   tone: IconBadgeTone
   badge?: string
+  badgeTone?: BadgeTone
   onPress?: () => void
 }
 
@@ -22,6 +24,7 @@ export function CommunityHubCard({
   icon,
   tone,
   badge,
+  badgeTone = 'accent',
   onPress,
 }: Props) {
   const { tokens } = useTheme()
@@ -39,7 +42,9 @@ export function CommunityHubCard({
             </Text>
           </View>
         </View>
-        {badge ? <Badge label={badge} tone="accent" /> : null}
+        {badge ? (
+          <Badge label={badge} tone={badgeTone} />
+        ) : null}
       </Stack>
     </SurfaceCard>
   )
