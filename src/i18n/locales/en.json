@@ -970,7 +970,10 @@
       "pinned": "Pinned",
       "bookSlot": "+ Book slot",
       "endSlot": "Until",
-      "noticeDetail": "Notice"
+      "noticeDetail": "Notice",
+      "householdCount": "{{count}} members",
+      "duesSettled": "{{amount}} settled",
+      "duesDue": "{{amount}} due"
     },
     "home": {
       "residentTitle": "Home",
@@ -984,6 +987,53 @@
     "errors": {
       "generic": "Something went wrong. Try again.",
       "contactRequired": "Enter a mobile number or email."
+    },
+    "flatKyc": {
+      "tabDirectory": "Directory",
+      "tabFamilyQr": "Family QR",
+      "tabTenantKyc": "Tenant & KYC",
+      "invalidVaccinationDate": "Vaccination date must use YYYY-MM-DD."
+    },
+    "familyInvite": {
+      "explain": "Primary residents can invite family for 24 hours. Share the one-time code or QR.",
+      "maxUses": "Uses allowed",
+      "generate": "Generate family code",
+      "rawCode": "One-time family code",
+      "share": "Share family QR",
+      "shareText": "Share family code",
+      "shareBody": "OpenGate family join code: {{code}}",
+      "shareFailed": "Could not share the family code.",
+      "revoke": "Revoke",
+      "confirmRevoke": "Confirm revoke",
+      "empty": "No active family invites.",
+      "uses": "{{used}} / {{max}} uses",
+      "expires": "Expires {{when}}",
+      "qrLabel": "Family join QR",
+      "enlarge": "Enlarge family QR"
+    },
+    "kyc": {
+      "addLease": "+ Add tenant lease",
+      "uploadDoc": "+ Upload KYC doc",
+      "takePhoto": "Take photo",
+      "pickFile": "Pick PDF / Image",
+      "upload": "Upload",
+      "unsupportedType": "Only PDF, JPEG, PNG and WebP files are allowed.",
+      "leaseEmail": "Tenant email (optional)",
+      "selectLease": "Link to lease (optional)",
+      "noLease": "No lease",
+      "invalidDates": "Lease dates must use YYYY-MM-DD.",
+      "leaseEndAfterStart": "Lease end date must be after the start date."
+    },
+    "accounts": {
+      "tabDues": "My Dues",
+      "tabFinances": "Finances",
+      "tabDocs": "Society Docs",
+      "totalBilled": "Total billed",
+      "totalPaid": "Total paid",
+      "openPdf": "Open / Share PDF",
+      "documentTitle": "Document",
+      "allCategories": "All",
+      "mimeBadge": "{{mime}}"
     }
   }
 }

@@ -82,6 +82,26 @@ const mockServices = {
     listAmenities: jest.fn().mockResolvedValue([amenity]),
     listBookings: jest.fn().mockResolvedValue([]),
   },
+  directory: {
+    getMyFlat: jest.fn().mockResolvedValue({
+      id: 'f1',
+      wing: 'B',
+      flatNumber: '304',
+      occupancyStatus: 'OCCUPIED',
+      members: [],
+      pets: [],
+      emergencyContacts: [],
+    }),
+  },
+  ledger: {
+    getMyFlatLedger: jest.fn().mockResolvedValue({
+      totalBilledPaise: 0,
+      totalPaidPaise: 0,
+      outstandingPaise: 0,
+      bills: [],
+      nocs: [],
+    }),
+  },
 } as unknown as AppServices
 
 jest.mock('@/providers/ServicesProvider', () => ({

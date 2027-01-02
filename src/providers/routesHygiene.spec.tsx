@@ -178,6 +178,58 @@ const mockServices: AppServices = {
     createBooking: jest.fn(),
     cancelBooking: jest.fn(),
   },
+  directory: {
+    getMyFlat: jest.fn().mockResolvedValue({
+      id: 'flat-1',
+      wing: 'B',
+      flatNumber: '304',
+      occupancyStatus: 'OCCUPIED',
+      members: [],
+      pets: [],
+      emergencyContacts: [],
+    }),
+    addMember: jest.fn(),
+    deleteMember: jest.fn(),
+    addPet: jest.fn(),
+    deletePet: jest.fn(),
+    addEmergencyContact: jest.fn(),
+    deleteEmergencyContact: jest.fn(),
+  },
+  familyInvites: {
+    list: jest.fn().mockResolvedValue([]),
+    create: jest.fn(),
+    revoke: jest.fn(),
+  },
+  kyc: {
+    listLeases: jest.fn().mockResolvedValue([]),
+    createLease: jest.fn(),
+    listDocuments: jest.fn().mockResolvedValue([]),
+    uploadDocument: jest.fn(),
+    fetchDocumentUri: jest.fn(),
+    evictDocument: jest.fn(),
+  },
+  ledger: {
+    getMyFlatLedger: jest.fn().mockResolvedValue({
+      totalBilledPaise: 0,
+      totalPaidPaise: 0,
+      outstandingPaise: 0,
+      bills: [],
+      nocs: [],
+    }),
+    getSummary: jest.fn().mockResolvedValue({
+      totalCollectedPaise: 0,
+      totalExpensesPaise: 0,
+      netBalancePaise: 0,
+    }),
+    listExpenses: jest.fn().mockResolvedValue([]),
+    fetchReceiptUri: jest.fn(),
+    evictReceipt: jest.fn(),
+  },
+  handover: {
+    listPublicDocuments: jest.fn().mockResolvedValue([]),
+    fetchDocumentUri: jest.fn(),
+    evictDocument: jest.fn(),
+  },
 } as unknown as AppServices
 
 jest.mock('@/providers/ServicesProvider', () => ({
@@ -204,6 +256,21 @@ function walkAppFiles(dir: string): string[] {
 }
 
 const appFiles = walkAppFiles(APP_ROOT)
+
+function assertThinResidentRoutes(relatives: string[]) {
+  const banned =
+    /\b(useState|useEffect|useCallback|useMemo|useServices|fetch\(|axios|XMLHttpRequest)\b/
+  for (const relative of relatives) {
+    const filePath = path.join(APP_ROOT, relative)
+    expect(fs.existsSync(filePath)).toBe(true)
+    const text = fs.readFileSync(filePath, 'utf8')
+    expect(text).not.toMatch(banned)
+    expect(text).toMatch(/export default function/)
+    expect(text.split(/\n/).length).toBeLessThanOrEqual(12)
+    expect(relative.startsWith('(resident)/')).toBe(true)
+  }
+  expect(fs.existsSync(path.join(__dirname, '../app'))).toBe(false)
+}
 
 function renderRoute(Route: React.ComponentType) {
   return render(
@@ -232,16 +299,18 @@ describe('Expo Router app/ hygiene', () => {
       '(resident)/raise-ticket.tsx',
       '(resident)/book-amenity.tsx',
     ]
-    const banned =
-      /\b(useState|useEffect|useCallback|useMemo|useServices|fetch\(|axios|XMLHttpRequest)\b/
-    for (const relative of slice3a) {
-      const filePath = path.join(APP_ROOT, relative)
-      expect(fs.existsSync(filePath)).toBe(true)
-      const text = fs.readFileSync(filePath, 'utf8')
-      expect(text).not.toMatch(banned)
-      expect(text).toMatch(/export default function/)
-      expect(text.split(/\n/).length).toBeLessThanOrEqual(12)
-    }
+    assertThinResidentRoutes(slice3a)
+  })
+
+  it('keeps Slice 3B resident routes thin with zero business logic', () => {
+    const slice3b = [
+      '(resident)/my-flat.tsx',
+      '(resident)/flat-directory-form.tsx',
+      '(resident)/add-lease.tsx',
+      '(resident)/upload-kyc.tsx',
+      '(resident)/accounts-docs.tsx',
+    ]
+    assertThinResidentRoutes(slice3b)
   })
 
   it.each(appFiles.map((file) => [path.relative(APP_ROOT, file), file] as const))(
@@ -268,6 +337,11 @@ describe('Expo Router boot render smoke', () => {
     ['services', '../../app/(resident)/services'],
     ['raise-ticket', '../../app/(resident)/raise-ticket'],
     ['book-amenity', '../../app/(resident)/book-amenity'],
+    ['my-flat', '../../app/(resident)/my-flat'],
+    ['flat-directory-form', '../../app/(resident)/flat-directory-form'],
+    ['add-lease', '../../app/(resident)/add-lease'],
+    ['upload-kyc', '../../app/(resident)/upload-kyc'],
+    ['accounts-docs', '../../app/(resident)/accounts-docs'],
     ['quick-entry', '../../app/(guard)/quick-entry'],
   ] as const)('mounts %s route', async (_name, modulePath) => {
     const Route = require(modulePath).default as React.ComponentType

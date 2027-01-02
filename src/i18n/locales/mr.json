@@ -970,7 +970,10 @@
       "pinned": "पिन केलेले",
       "bookSlot": "+ स्लॉट बुक करा",
       "endSlot": "पर्यंत",
-      "noticeDetail": "सूचना"
+      "noticeDetail": "सूचना",
+      "householdCount": "{{count}} सदस्य",
+      "duesSettled": "{{amount}} फेडले",
+      "duesDue": "{{amount}} बाकी"
     },
     "home": {
       "residentTitle": "होम",
@@ -984,6 +987,53 @@
     "errors": {
       "generic": "काहीतरी चूक झाली. पुन्हा प्रयत्न करा.",
       "contactRequired": "मोबाइल क्रमांक किंवा ईमेल टाका."
+    },
+    "flatKyc": {
+      "tabDirectory": "डिरेक्टरी",
+      "tabFamilyQr": "कुटुंब QR",
+      "tabTenantKyc": "भाडेकरू आणि KYC",
+      "invalidVaccinationDate": "लसीकरण तारीख YYYY-MM-DD स्वरूपात असावी."
+    },
+    "familyInvite": {
+      "explain": "मुख्य रहिवासी २४ तासांसाठी कुटुंबाला आमंत्रित करू शकतात. एकवेळचा कोड किंवा QR शेअर करा.",
+      "maxUses": "परवानगी असलेले वापर",
+      "generate": "कुटुंब कोड तयार करा",
+      "rawCode": "एकवेळचा कुटुंब कोड",
+      "share": "कुटुंब QR शेअर करा",
+      "shareText": "कुटुंब कोड शेअर करा",
+      "shareBody": "OpenGate कुटुंब जॉइन कोड: {{code}}",
+      "shareFailed": "कुटुंब कोड शेअर करता आला नाही.",
+      "revoke": "रद्द करा",
+      "confirmRevoke": "रद्द करण्याची खात्री करा",
+      "empty": "सक्रिय कुटुंब आमंत्रणे नाहीत.",
+      "uses": "{{used}} / {{max}} वापर",
+      "expires": "कालबाह्य {{when}}",
+      "qrLabel": "कुटुंब जॉइन QR",
+      "enlarge": "कुटुंब QR मोठा करा"
+    },
+    "kyc": {
+      "addLease": "+ भाडेकरू करार जोडा",
+      "uploadDoc": "+ KYC कागदपत्र अपलोड करा",
+      "takePhoto": "फोटो काढा",
+      "pickFile": "PDF / प्रतिमा निवडा",
+      "upload": "अपलोड करा",
+      "unsupportedType": "फक्त PDF, JPEG, PNG आणि WebP फाइल्स चालतील.",
+      "leaseEmail": "भाडेकरू ईमेल (ऐच्छिक)",
+      "selectLease": "कराराशी जोडा (ऐच्छिक)",
+      "noLease": "करार नाही",
+      "invalidDates": "करार तारखा YYYY-MM-DD स्वरूपात असाव्यात.",
+      "leaseEndAfterStart": "करार समाप्ती तारीख सुरुवातीच्या तारखेनंतर असावी."
+    },
+    "accounts": {
+      "tabDues": "माझी देणी",
+      "tabFinances": "वित्त",
+      "tabDocs": "सोसायटी कागदपत्रे",
+      "totalBilled": "एकूण बिल",
+      "totalPaid": "एकूण भरले",
+      "openPdf": "PDF उघडा / शेअर करा",
+      "documentTitle": "कागदपत्र",
+      "allCategories": "सर्व",
+      "mimeBadge": "{{mime}}"
     }
   }
 }

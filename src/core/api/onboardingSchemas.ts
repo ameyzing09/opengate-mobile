@@ -71,8 +71,46 @@ export const guardRedeemResponseSchema = z.object({
 
 export const activateResponseSchema = loginResponseSchema
 
+export const FAMILY_INVITE_MAX_USES_MIN = 1
+export const FAMILY_INVITE_MAX_USES_MAX = 6
+export const FAMILY_INVITE_MAX_USES_DEFAULT = 4
+export const FAMILY_QR_PREFIX = 'OPENGATE:FAMILY:v1:'
+
+export const familyInviteSchema = z.object({
+  id: z.string().min(1),
+  maxUses: z.number().int(),
+  usesCount: z.number().int(),
+  expiresAt: z.string(),
+  revokedAt: z.string().nullable(),
+  createdAt: z.string(),
+})
+
+export const familyInviteListSchema = wrappedListSchema(familyInviteSchema)
+
+export const createdFamilyInviteSchema = z.object({
+  id: z.string().min(1),
+  rawCode: z.string().min(1),
+  familyQrPayload: z.string().startsWith(FAMILY_QR_PREFIX),
+  maxUses: z.number().int(),
+  expiresAt: z.string(),
+})
+
+export const revokeFamilyInviteSchema = z.object({
+  ok: z.literal(true),
+})
+
+export function clampFamilyMaxUses(value?: number): number {
+  if (value === undefined || Number.isNaN(value)) return FAMILY_INVITE_MAX_USES_DEFAULT
+  return Math.min(
+    FAMILY_INVITE_MAX_USES_MAX,
+    Math.max(FAMILY_INVITE_MAX_USES_MIN, Math.trunc(value)),
+  )
+}
+
 export type SocietyInfo = z.infer<typeof societyInfoSchema>
 export type FlatStructureWing = z.infer<typeof flatStructureWingSchema>
 export type ActivateAccountRequest = z.infer<typeof activateAccountRequestSchema>
 export type RegisterRequestPayload = z.infer<typeof registerRequestSchema>
 export type GuardRedeemResponse = z.infer<typeof guardRedeemResponseSchema>
+export type FamilyInvite = z.infer<typeof familyInviteSchema>
+export type CreatedFamilyInvite = z.infer<typeof createdFamilyInviteSchema>

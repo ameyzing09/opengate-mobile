@@ -162,6 +162,26 @@ const mockServices = {
       .mockRejectedValue(new ApiRequestError('conflict', 409, 'BOOKING_SLOT_CONFLICT')),
     cancelBooking: jest.fn(),
   },
+  directory: {
+    getMyFlat: jest.fn().mockResolvedValue({
+      id: 'f1',
+      wing: 'B',
+      flatNumber: '304',
+      occupancyStatus: 'OCCUPIED',
+      members: [],
+      pets: [],
+      emergencyContacts: [],
+    }),
+  },
+  ledger: {
+    getMyFlatLedger: jest.fn().mockResolvedValue({
+      totalBilledPaise: 0,
+      totalPaidPaise: 0,
+      outstandingPaise: 0,
+      bills: [],
+      nocs: [],
+    }),
+  },
 } as unknown as AppServices
 
 jest.mock('@/providers/ServicesProvider', () => ({
@@ -194,7 +214,7 @@ describe('CommunityAndServices', () => {
     expect(view.getByText('Society services')).toBeTruthy()
     expect(view.getByText('My flat & KYC')).toBeTruthy()
     expect(view.getByText('Accounts & society docs')).toBeTruthy()
-    expect(view.getAllByText('Slice 3B').length).toBe(2)
+    expect(view.queryByText('Slice 3B')).toBeNull()
   })
 
   it('marks a notice read', async () => {

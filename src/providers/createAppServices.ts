@@ -18,6 +18,11 @@ import { NoticesService } from '@/core/notices/NoticesService'
 import { PollsService } from '@/core/polls/PollsService'
 import { HelpdeskService } from '@/core/helpdesk/HelpdeskService'
 import { AmenityService } from '@/core/amenities/AmenityService'
+import { DirectoryService } from '@/core/directory/DirectoryService'
+import { FamilyInviteService } from '@/core/onboarding/FamilyInviteService'
+import { KycService } from '@/core/kyc/KycService'
+import { LedgerService } from '@/core/ledger/LedgerService'
+import { HandoverService } from '@/core/handover/HandoverService'
 
 export type AppServices = {
   sessionStore: SecureAuthSessionStore
@@ -39,6 +44,11 @@ export type AppServices = {
   polls: PollsService
   helpdesk: HelpdeskService
   amenities: AmenityService
+  directory: DirectoryService
+  familyInvites: FamilyInviteService
+  kyc: KycService
+  ledger: LedgerService
+  handover: HandoverService
 }
 
 export function createAppServices(): AppServices {
@@ -74,6 +84,11 @@ export function createAppServices(): AppServices {
     mediaCache,
   )
   const amenities = new AmenityService(apiClient)
+  const directory = new DirectoryService(apiClient)
+  const familyInvites = new FamilyInviteService(apiClient)
+  const kyc = new KycService(apiClient, sessionStore, mediaCache)
+  const ledger = new LedgerService(apiClient, sessionStore, mediaCache)
+  const handover = new HandoverService(apiClient, sessionStore, mediaCache)
   gate.bindOnlineFlush()
   return {
     sessionStore,
@@ -95,5 +110,10 @@ export function createAppServices(): AppServices {
     polls,
     helpdesk,
     amenities,
+    directory,
+    familyInvites,
+    kyc,
+    ledger,
+    handover,
   }
 }
